@@ -1,0 +1,15 @@
+{
+  "status": "PASS_OFFLINE_AND_MOCK_ONLY",
+  "generated_utc": "2026-10-27T08:38:56.823006+00:00",
+  "tests_run": 85,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "standalone_mainline_c": 12,
+  "legacy_compatibility_c": 1,
+  "fluent_executed": false,
+  "native_dll_executed": false,
+  "full_wall_transport_implemented": false,
+  "physics_formulas": "PRESERVED_FROZEN_BASELINE",
+  "frozen_files_hash_verified": 43
+}

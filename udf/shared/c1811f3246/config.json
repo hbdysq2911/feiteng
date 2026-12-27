@@ -1,0 +1,11 @@
+{
+  "fluent_exe": "",
+  "solver_processes": 8,
+  "case_file": "inputs/preheat.cas.h5",
+  "time_step_s": 1.25e-7,
+  "steps": 16,
+  "max_inner_iterations": 50,
+  "checkpoint_every_steps": 100,
+  "enable_axis_cleanup": true,
+  "refinement_levels": 2
+}

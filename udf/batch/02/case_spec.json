@@ -1,0 +1,18 @@
+{
+  "case_id": "02_AXI_1P_Tanasawa_MLon",
+  "kind": "tanasawa_axi_on",
+  "center_distance_mm": null,
+  "vapor_constant_angle_degrees": 125.0,
+  "heatsource_w_m2": 50000,
+  "tsat_k": 373.12429580541163,
+  "film_enabled": true,
+  "initial_time": 0.100005,
+  "target_time": 0.21,
+  "dt": 5e-06,
+  "processes_default": 8,
+  "max_iterations": 40,
+  "udm_count": 64,
+  "physical_snapshot_verified": true,
+  "new_udf_native_qualification": "PENDING",
+  "physical_model_experimental_validation": "NOT_CLAIMED"
+}

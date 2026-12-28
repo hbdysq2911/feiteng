@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B24 快速 PISO 与微液层 UDF 独立设置</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#eff4f6;color:#192f40;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1180px;background:white;padding:32px clamp(16px,4vw,64px) 54px}
+header{border-top:5px solid #146b6a;padding:20px 0 0}header small{font-weight:700;letter-spacing:1.6px;color:#156e6e}
+h1,h2,h3{line-height:1.4;color:#103857}h1{margin:10px 0 18px;font-size:clamp(25px,3.3vw,36px)}
+nav{background:#f0f7f7;border:1px solid #d6e7e9;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;padding:18px 24px;border-radius:8px}
+nav a{text-decoration:none}nav b{color:#3d7978;font:14px Consolas,monospace;padding-right:6px}
+a{color:#075c82;overflow-wrap:anywhere}a:hover{text-decoration:underline}h2{border-top:1px solid #cad8df;margin:38px 0 12px;padding-top:22px;font-size:23px}h3{font-size:19px;margin-top:25px}
+.up{font-weight:400;font-size:17px;float:right;text-decoration:none;padding:0 8px}p{margin:14px 0}li{margin:7px 0}ol,ul{padding-left:1.6em}li::marker,strong{color:#0c5557}
+code,pre{font:0.93em/1.55 Consolas,monospace;overflow-wrap:anywhere;color:#144c63;background:#edf3f7;border-radius:3px}code{padding:.06em .22em}
+pre{padding:14px;overflow:auto;background:#153449}pre code{background:none;color:#fff;white-space:pre-wrap}
+.table{max-width:100%;overflow:auto}table{width:100%;border-spacing:0;border-collapse:collapse;font-size:.94em}th,td{border:1px solid #cfdee5;text-align:left;padding:9px 13px;vertical-align:top;overflow-wrap:anywhere}
+th{background:#174967;color:white}tr:nth-child(even) td{background:#f5f9fb}th:first-child,td:first-child{min-width:106px}th code{color:#fff;background:none}
+.check{padding:0;list-style:none}.check li{padding:9px 14px;background:#eff7f6}.check label{display:block;cursor:pointer}.check input{accent-color:#07655f;width:16px;height:16px;margin:0 12px 0 0;vertical-align:-2px}
+@media(max-width:740px){nav{grid-template-columns:1fr}table{min-width:560px}main{padding-top:12px}h2{font-size:20px}}
+@media print{@page{size:A4;margin:15mm}body{font-size:10pt;line-height:1.52;background:white}main{padding:0}nav,.up{display:none}.table{overflow:visible}table{min-width:0}tr,pre{break-inside:avoid}h2,h3{break-after:avoid}th,td{padding:4px 6px}th,pre code{color:#183745}pre,th{background:#e5eef2}h2{margin-top:18px;font-size:15pt}h3{font-size:12pt}}
+</style></head><body><main id="top"><header><small>FLUENT 2025 R1　/　B24　/　2DDP</small><h1>B24 快速 PISO 与微液层 UDF 独立设置</h1>
+<nav aria-label="章节"><a href="#s1"><b>01</b> 先选你要做的事</a><a href="#s2"><b>02</b> Fluent 中手动设置快速 PISO</a><a href="#s3"><b>03</b> 单独编译时复制哪些文件</a><a href="#s4"><b>04</b> 先核对网格和相序</a><a href="#s5"><b>05</b> 原工况与源码参数</a><a href="#s6"><b>06</b> Fluent 挂接表</a><a href="#s7"><b>07</b> 新算与续算的按需函数</a><a href="#s8"><b>08</b> 网格、保存与控制器</a><a href="#s9"><b>09</b> 微液层、壁温与逐步统计</a><a href="#s10"><b>10</b> 计算前最后核对</a></nav></header>
+<p>适用 Windows 64 位、Fluent 2025 R1、双精度 2ddp、二维轴对称单凹坑。对应 B24 常规包的气核外缘自适应 Lee B 与局部热流 Tanasawa。平面、三维、多凹坑、B6 以及 ReplayBoth 另有配置。以下区域编号只对这套原网格有效。</p>
+<h2 id="s1">1　先选你要做的事<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>复制内容</th>
+<th>如何操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已有能正常运行的 case，只想用快速 PISO</td>
+<td><strong>零文件</strong></td>
+<td>看第 2 节，保留现有 UDF、物理模型、步长、挂接和膜历史</td>
+</tr>
+<tr>
+<td>在原算例中手动点 Calculate，并保留原气核、初始化、壁面同步和 Lee 网格调度</td>
+<td>完整解压对应的原 B24 大包</td>
+<td><code>START_FLUENT.cmd</code>，等准备结束，手动改第 2 节三项值。已有存档则用 <code>RESUME_FLUENT.cmd</code>，参考第 7 节</td>
+</tr>
+<tr>
+<td>在自己的匹配网格上手动编译微液层模型</td>
+<td>本压缩包内 <code>Lee/</code> 或 <code>Tanasawa/</code> 下 7 个文件，二选一</td>
+<td>看第 3–10 节。需要自己提供匹配的 case、材料、预热场及初始气核</td>
+</tr>
+<tr>
+<td>需要分块控制、成对存档或脱离停止</td>
+<td>使用对应的原 B24 完整包</td>
+<td><code>b24_local.cmd</code> 或 <code>b24_server.cmd</code> 已传入 <code>--fast-piso</code>，不要重复 start/初始化</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最少操作</strong>　若只调快速 PISO，已有 PISO 的算例只改 3 个松弛因子。无须加载本目录的源码、分配额外 UDM 或重新初始化。若已有其他 UDF，不要卸掉该算例原本依赖的库。</p>
+<h2 id="s2">2　Fluent 中手动设置快速 PISO<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<ol>
+<li>打开 <strong>求解 → 方法（Solution → Methods）</strong>，在压力–速度耦合的 Scheme 中选 <strong>PISO</strong>。本包使用普通瞬态内迭代，NITA 关闭。</li>
+<li>对齐本包时，Neighbor Correction 设 <strong>2</strong>，Skewness Correction 设 <strong>1</strong>，Skewness–Neighbor Coupling 勾选。这些是 B24 两组对照共有的基础设置。</li>
+<li>在 <strong>求解 → 控制（Solution → Controls）→ 松弛因子（Under-Relaxation Factors）</strong> 修改下表三项。原值是 B24 脚本写入的基线值，其他 case 可能不同。建议先记下自己算例的原值。</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Fluent 字段</th>
+<th>PyFluent 键</th>
+<th style="text-align: right;">B24 原松弛</th>
+<th style="text-align: right;">快速 PISO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>压力 Pressure</td>
+<td><code>pressure</code></td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;"><strong>0.60</strong></td>
+</tr>
+<tr>
+<td>动量 Momentum</td>
+<td><code>mom</code></td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;"><strong>0.70</strong></td>
+</tr>
+<tr>
+<td>能量 Energy</td>
+<td><code>temperature</code></td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;"><strong>0.50</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>保持其余松弛因子、物理时间步及收敛标准不变。B24 试验中连续性判据为 <code>1e-4</code>，X/Y 速度 <code>1e-3</code>，能量 <code>1e-6</code>，每步上限 50 次。不要同时放松残差标准或放大步长。只调这三项不需要执行 <code>retime</code>。</li>
+<li>先做 10–20 步同档对照，检查是否每步收敛、最小绝对压力、汽体积增量、膜累计蒸发量及界面形态。若反复达到迭代上限、压力骤跌或界面异常，从相同的有效存档恢复原松弛。该组合在 B24 做过短窗对照，不能保证任意几何都更快。</li>
+</ol>
+<p><strong>原包入口</strong>　如另有完整包，两个模型的相对目录为 <code>Bubble24_20261218/Lee/</code> 和 <code>Bubble24_20261218/Tanasawa/</code>。i7-12700F 对照使用 4 个进程绑定不同 P 核，服务器默认 8 进程。完整包的 <code>b24_local.cmd</code> / <code>b24_server.cmd</code> 不带参数时默认仅试跑 16 步，固定步长，不自动重试。自动变步长和重试还要分别指定 <code>--adaptive</code>、<code>--retries</code> 等选项，见原包 <code>B24.md</code>。GUI 入口读取包内 <code>config.json</code>，不要把启动器和独立手工设置重复执行。</p>
+<p>原完整包中，两版 <code>b24.py</code> 的 <code>setup()</code> 第 93–97 行写入快速值。<code>solver/run_portable.py</code> 先写入基线值。因此使用手动 GUI 入口时，等启动器准备完再调。重新通过 GUI 启动器读档后需要重新核对松弛值。自动控制器回退重试时可主动恢复原松弛。单独运行 <code>b24.py</code> 依赖完整包。</p>
+<p><a href="https://ansyshelp.ansys.com/public/views/secured/corp/v251/en/flu_ug/flu_ug_sec_multiphase_solution.html">Fluent 2025 R1 多相流求解策略，26.8.2.1.6</a> 说明了瞬态 PISO 与松弛因子的关系。0.60、0.70、0.50 是本项目的对照值。</p>
+<h2 id="s3">3　单独编译时复制哪些文件<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<p>本手册配套 ZIP 中 <code>Lee</code> 和 <code>Tanasawa</code> 两个子目录各含一套未改动的原始源码，分别来自原包 <code>solver/udf/source/</code>。同一 case 只选其中一个目录。两套函数的名字相同，不能把两份 <code>model.c</code> 一起编译或把两个库混挂。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>加到哪里</th>
+<th>文件名</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source Files</td>
+<td><code>model.c</code></td>
+<td>宏观相变、壁面膜历史、质量与能量回调、步末提交、轴线检查</td>
+</tr>
+<tr>
+<td>Source Files</td>
+<td><code>axi_harness_sync.c</code></td>
+<td>并行存档前同步面 UDM</td>
+</tr>
+<tr>
+<td>Source Files</td>
+<td><code>batch_io.c</code></td>
+<td>可选逐步统计及按需导出</td>
+</tr>
+<tr>
+<td>Header Files</td>
+<td><code>interface_heat.h</code></td>
+<td>界面传热相关定义</td>
+</tr>
+<tr>
+<td>Header Files</td>
+<td><code>film_interface_overlap.h</code></td>
+<td>微液层与宏观界面重叠计算</td>
+</tr>
+<tr>
+<td>Header Files</td>
+<td><code>film_reservoir.h</code></td>
+<td>膜蒸发计划及汽相质量源</td>
+</tr>
+<tr>
+<td>Header Files</td>
+<td><code>departure_watch.h</code></td>
+<td>主泡连通与脱离诊断</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>使用新的可写工作目录，例如 <code>work/B24_Tana/</code>。7 个文件放在同一目录。不要与旧版生成的库目录混放。保留原有存档和库。</li>
+<li>在 Fluent 2025 R1 以 2D、Double Precision、压力基瞬态、轴对称方式打开匹配的 case。先设置两相、Energy，在 <strong>用户自定义 → 内存（User-Defined Memory）</strong> 分配 <strong>72 个全局 UDM，编号 0–71</strong>。不采用按区域局部分配。新源码没有自动偏移到其他 UDF 空闲槽的功能。若已有其他 UDF 占用相同槽位，先解决冲突。</li>
+<li>进入 <strong>用户自定义 → 函数 → 已编译（Compiled）</strong>，库名填写 <code>ml_tana_axi</code>，将 3 个 C 文件加入 Source Files，将 4 个 H 文件加入 Header Files。用内置编译器 Build，确认 <code>win64/2ddp_host/libudf.dll</code> 和 <code>win64/2ddp_node/libudf.dll</code> 都生成后 Load。Fluent 自带的 <code>udf.h</code> 等文件由安装环境提供。</li>
+<li>本包源码的默认宏与原编译配置一致。原发布库额外使用 <code>/O2 /fp:precise /clang:-ffp-contract=off</code>。手工 GUI 构建的优化选项可能不同，不要求手动输入这些选项。若要严格复现已测二进制与初始化流程，用原完整包。编译失败先看 Build 中的第一条 error。</li>
+<li>若读入的 case 已经绑定同名旧库，先在独立副本中核准库的加载路径，确保只有一套同名函数。启动器会复核源码和 DLL 指纹。独立编译后不要将新 DLL 直接覆盖回原完整包。</li>
+</ol>
+<p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/pdf/Ansys_Fluent_UDF_Manual.pdf">Fluent 2025 R1 UDF 手册第 5、6 章</a> 介绍编译与挂接界面。以下函数名、ID 和启动顺序依据本项目实际源码与已运行的 case。</p>
+<h2 id="s4">4　先核对网格和相序<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<p><strong>原网格可直接保留源码。</strong> 换网格先按物理邻接关系识别流体面及其铜侧 shadow。不能仅凭名称或按 ID 大小判断配对。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th style="text-align: right;">原 ID</th>
+<th>在模型里的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aokeng</code></td>
+<td style="text-align: right;">84</td>
+<td>坑内流体、初始气核所属区</td>
+</tr>
+<tr>
+<td><code>liuti</code></td>
+<td style="text-align: right;">138</td>
+<td>主流体区</td>
+</tr>
+<tr>
+<td><code>cu</code></td>
+<td style="text-align: right;">111</td>
+<td>铜固体</td>
+</tr>
+<tr>
+<td><code>kengbi</code> ↔ <code>kengbi-shadow</code></td>
+<td style="text-align: right;">40 ↔ 4</td>
+<td>外平台流体侧 ↔ 铜侧</td>
+</tr>
+<tr>
+<td><code>kengnei</code> ↔ <code>kengnei-shadow</code></td>
+<td style="text-align: right;">37 ↔ 5</td>
+<td>坑内壁流体侧 ↔ 铜侧</td>
+</tr>
+<tr>
+<td><code>heatsource</code></td>
+<td style="text-align: right;">44</td>
+<td>铜外加热面</td>
+</tr>
+<tr>
+<td><code>outlet</code></td>
+<td style="text-align: right;">42</td>
+<td>压力出口及主流体连通性判定</td>
+</tr>
+<tr>
+<td><code>kenkou</code></td>
+<td style="text-align: right;">35</td>
+<td>坑口内部连通面，保持 interior，不挂壁面热流</td>
+</tr>
+</tbody>
+</table></div>
+<p>更换 ID 时按以下清单修改独立副本，并重编、复验。以下行号与附带源文件对应。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>需要检查的定义或语句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.c</code></td>
+<td><code>pm_wall_ids={40,37}</code>、<code>pm_shadow_ids={4,5}</code>、<code>pm_pit_zone_ids={84}</code>、<code>PM_IH_OUTLET=42</code>。Lee 见第 20–24、41 行，Tanasawa 见第 8–12、28 行。两数组必须按相同次序配对</td>
+</tr>
+<tr>
+<td><code>model.c</code></td>
+<td>核对 <code>PM_WALL_COUNT=2</code>、<code>PM_PIT_COUNT=1</code> 与 <code>PM_AMR_OUTLET</code>。改数量不能自动使单坑算法适用于多坑</td>
+</tr>
+<tr>
+<td><code>axi_harness_sync.c</code></td>
+<td>第 21、28 行都有 <code>37</code> 和 <code>40</code> 两个壁面 ID</td>
+</tr>
+<tr>
+<td><code>batch_io.c</code></td>
+<td>第 18–21 行的 <code>batch_fluid_ids</code>、<code>batch_solid_ids</code>、<code>batch_wall_ids</code>、<code>batch_shadow_ids</code></td>
+</tr>
+<tr>
+<td><code>departure_watch.h</code></td>
+<td>第 108 行 <code>wall-&gt;wall == 40</code> 判断平台</td>
+</tr>
+<tr>
+<td>完整包的其他文件</td>
+<td><code>seed_mesh.py</code>、<code>follow_interface.py</code>、<code>native_readback.py</code>、<code>startup_step.py</code>、<code>run_portable.py</code>、区域名称、几何尺寸、网格注册和 <code>inputs/runtime_model.template.set</code> 也有算例依赖</td>
+</tr>
+</tbody>
+</table></div>
+<p>换大网格另核对 <code>model.c</code> 中 <code>PM_MAX_CELLS=200000</code>、<code>PM_MAX_WALL_FACES=20000</code>、<code>PM_MAX_NEIGHBORS=64</code> 和内存占用。这里有全局容量限制，加进程不能消除这些限制。</p>
+<p>不要把所有数字 40、42 等全局替换，它们还可能代表 UDM 索引、迭代次数等。新 case 若改变了几何、相序、物性或壁面拓扑，应单独校核，不可改历史签名强行续算。</p>
+<h2 id="s5">5　原工况与源码参数<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<h3>Fluent 工况核对</h3>
+<p>这些是复现原 B24 所用的条件。只做快速 PISO 试验时，保持你自己算例的物理条件。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>B24 已用值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>求解器与坐标</td>
+<td>压力基、瞬态、二维轴对称。X 为轴向，Y 为半径，y=0 边界类型为 Axis。重力 X = −9.81 m/s²，Y = 0，操作压力 101325 Pa</td>
+</tr>
+<tr>
+<td>相序</td>
+<td>VOF 两相，<code>phase-1</code> 为主相液水，索引 0，<code>phase-2</code> 为次相水蒸气，索引 1。不要用 HDF5 内部组号代替 Fluent 相序</td>
+</tr>
+<tr>
+<td>密度</td>
+<td>液水 998.2 kg/m³。Lee B 蒸汽使用 <code>ideal-gas</code>，Tanasawa 蒸汽为常数 0.5542 kg/m³。沿用原材料的参考焓、热物性和铜材料设置</td>
+</tr>
+<tr>
+<td>VOF</td>
+<td>显式，Sharp，界面反扩散关闭，截断 1e−6，VOF 子步 Courant 0.25，隐式体积力勾选</td>
+</tr>
+<tr>
+<td>时序</td>
+<td>在流动方程之前求显式 VOF，<code>solve_exp_vof_at_end=false</code>、<code>solve_vof_every_iter=false</code>。使用原顺序，避免试算时同时改变多个因素</td>
+</tr>
+<tr>
+<td>空间离散</td>
+<td>压力 Modified Body Force Weighted，动量和能量 Second Order Upwind，体积分数 Compressive，低阶 Rhie–Chow。Lee 密度亦为二阶迎风</td>
+</tr>
+<tr>
+<td>热与润湿</td>
+<td>开启 Energy，表面张力 0.059 N/m，开启壁面黏附。原相序下壁面 40、37 接触角均为约 125°，不要把角度误填在轴线上</td>
+</tr>
+<tr>
+<td>外边界</td>
+<td>外加热面 44 热流 50000 W/m²，原外绝热面 43 和 1 为 0。其他压力出口和回流条件沿用所匹配的实际 case</td>
+</tr>
+</tbody>
+</table></div>
+<h3>代码中的常用开关</h3>
+<p>原网格和原模型不必改源码。以下开关都在各自的 <code>model.c</code> 文件开头。Lee B 的 <code>PM_LEE_MODE</code> 在第 9 行，<code>PM_LEE_FE</code>、<code>PM_LEE_FC</code> 与 <code>PM_ACCOMMODATION</code> 在第 64–66 行。Tanasawa 的 <code>PM_ACCOMMODATION</code> 在第 49 行。保留原来的 <code>PM_MACRO_CLOSURE=2</code>，实际模型还取决于对应版本的代码及第 7 节的按需选择。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>Lee B</th>
+<th>Tanasawa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PM_GEOMETRY</code>、<code>PM_UDM_COUNT</code></td>
+<td>1、72</td>
+<td>1、72</td>
+</tr>
+<tr>
+<td><code>PM_LIQUID_INDEX</code>、<code>PM_VAPOR_INDEX</code></td>
+<td>0、1</td>
+<td>0、1</td>
+</tr>
+<tr>
+<td><code>PM_FILM_ENABLED</code></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>PM_MACRO_CLOSURE</code>、<code>PM_MACRO_TSAT_PRESSURE</code></td>
+<td>2、0，与原编译清单一致</td>
+<td>2、0</td>
+</tr>
+<tr>
+<td><code>PM_TSAT_MODE</code>、<code>PM_TSAT_CONST</code></td>
+<td>1、373.12429580541163 K</td>
+<td>同左</td>
+</tr>
+<tr>
+<td><code>PM_LEE_MODE</code>、<code>PM_FIXTURE</code></td>
+<td>1、0</td>
+<td>不用于选择本版模型</td>
+</tr>
+<tr>
+<td><code>PM_LEE_FE</code>、<code>PM_LEE_FC</code></td>
+<td>各为 100 s⁻¹，实际作用见下文</td>
+<td>不用于调节局部热流 Tanasawa</td>
+</tr>
+<tr>
+<td><code>PM_ACCOMMODATION</code></td>
+<td>0.0345，保留原膜热阻参数</td>
+<td>0.0345，涉及界面动理学及膜热阻</td>
+</tr>
+<tr>
+<td><code>PM_HFG</code>、<code>PM_SIGMA</code></td>
+<td>2.2564×10⁶ J/kg、0.05891 N/m</td>
+<td>同左。此处为 UDF 物性，Fluent 相互作用面板为 0.059 N/m</td>
+</tr>
+<tr>
+<td><code>PM_MAX_MASS_CO</code></td>
+<td>1.0</td>
+<td>1.0。与显式 VOF 子步 Co 0.25 不同，也不等于每步原始联合源 Co 都 ≤1</td>
+</tr>
+<tr>
+<td>壁面历史签名</td>
+<td>27131</td>
+<td>23121</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lee B 的蒸发频率为自适应。</strong> 在 <code>model.c</code> 第 3381–3394 行，蒸发按局部液体导热系数、液相率和网格尺度计算。只改 <code>PM_LEE_FE</code> 不会改变这条蒸发公式。<code>PM_LEE_FC</code> 仍是冷凝频率。<code>PM_LEE_MODE=2</code> 是固定频率对照，涉及新签名，原包只为模式 1 配置，不能把旧膜历史直接搬过去。Tanasawa 通过 <code>PM_ACCOMMODATION</code> 等控制热流闭合，不用 Lee 的 FE/FC。</p>
+<p><strong>微液层不需要手填初始膜厚。</strong> 两包保留原有扫过判据和初膜厚闭合。<code>PM_WET_ALPHA_V_MAX=0.10</code>、<code>PM_SWEEP_ALPHA_V=0.50</code>、<code>PM_REWET_STEPS=2</code>、<code>PM_DRY_DELTA=1e-9 m</code>。它们是物理或判断参数，快速 PISO 不改这些值。更改物理参数后需在新副本中重新编译、检查历史指纹并重新做精度对照。</p>
+<h2 id="s6">6　Fluent 挂接表<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<p>两套常规包保留了相同的 <code>pmf_tanasawa_axi_</code> 函数前缀。下表写的是下拉列表里的函数主体。若 Fluent 同时显示库名，选择后缀为 <code>::ml_tana_axi</code> 的项目。用模型横幅和历史签名分辨 Lee 与 Tanasawa。</p>
+<h3>6.1 宏观相变与微液层质量源</h3>
+<p><strong>宏观传质</strong>　在多相流模型 → 相间相互作用 → 热量、质量、反应 → 质量（Mass Transfer）中，将本相对的质量传递机制数量设为 <strong>1</strong>，From Phase 选 <code>phase-1</code>，To Phase 选 <code>phase-2</code>，机制选 user-defined，绑定 <code>pmf_tanasawa_axi_transfer</code>。同一函数包含正反向传质。不再叠加内置 Lee、第二条反向机制或重复的体积传质源。</p>
+<p>该函数的宏为 <code>DEFINE_LINEARIZED_MASS_TRANSFER</code>。保持 Fluent 的 <code>linearized-mass-transfer-udf</code> 为 yes。若下拉列表没有该函数，先检查加载的库、相序和该开关，可在 TUI 输入 <code>/solve/set/advanced/linearized-mass-transfer-udf</code> 并按提示确认启用。<a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/pdf/Ansys_Fluent_UDF_Manual.pdf#page=598">Fluent 2025 R1 UDF 手册，6.3.5</a></p>
+<p><strong>膜汽源</strong>　在单元区域条件（Cell Zone Conditions）中选对相，进入对应流体区的 Source Terms，Mass 添加 1 条 UDF。两处各挂一次。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>相与源项</th>
+<th>绑定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aokeng</code>，84</td>
+<td>phase-2 → Mass</td>
+<td><code>pmf_tanasawa_axi_film_vapor</code></td>
+</tr>
+<tr>
+<td><code>liuti</code>，138</td>
+<td>phase-2 → Mass</td>
+<td><code>pmf_tanasawa_axi_film_vapor</code></td>
+</tr>
+<tr>
+<td>84、138</td>
+<td>phase-1 → Mass</td>
+<td><strong>不挂</strong>这条膜源，原包该相的外加源关闭</td>
+</tr>
+<tr>
+<td>84、138</td>
+<td>mixture → Mass</td>
+<td><strong>不重复挂</strong>宏观传质或膜汽源</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅加载 <code>runtime_model.template.set</code> 会漏掉两处汽相质量源。完整启动器在读取场后再绑定。单独编译时两处都要人工核对。<code>film_vapor</code> 在代码中检查它收到的是汽相线程。</p>
+<h3>6.2 流体和铜的能量源</h3>
+<p>在各区域开启 Source Terms，Energy 各设 1 项。两流体区选 <strong>mixture</strong>。固体在铜区自身设置。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>位置</th>
+<th>绑定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aokeng</code>，84</td>
+<td>mixture → Energy</td>
+<td><code>pmf_tanasawa_axi_heat</code></td>
+</tr>
+<tr>
+<td><code>liuti</code>，138</td>
+<td>mixture → Energy</td>
+<td><code>pmf_tanasawa_axi_heat</code></td>
+</tr>
+<tr>
+<td><code>cu</code>，111</td>
+<td>solid → Energy</td>
+<td><code>pmf_tanasawa_axi_heat</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>这三处都要挂。两处流体源只加到混合物。不要再额外手工加一份同一相变的潜热源。</p>
+<h3>6.3 壁面热边界</h3>
+<p>原包用邻壁流体与铜单元的成对能量源处理常规导热及膜换热。壁面保留两侧的配对几何关系，Thermal 选择 <strong>Heat Flux</strong>，在热通量处选择下表对应 Profile。两侧均不再叠加 Fluent 原生 Coupled 换热。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>Thermal → Heat Flux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>流体侧 <code>kengbi</code>，40</td>
+<td><code>pmf_tanasawa_axi_zero_heat_fluid</code></td>
+</tr>
+<tr>
+<td>流体侧 <code>kengnei</code>，37</td>
+<td><code>pmf_tanasawa_axi_zero_heat_fluid</code></td>
+</tr>
+<tr>
+<td>铜侧 <code>kengbi-shadow</code>，4</td>
+<td><code>pmf_tanasawa_axi_zero_heat_solid</code></td>
+</tr>
+<tr>
+<td>铜侧 <code>kengnei-shadow</code>，5</td>
+<td><code>pmf_tanasawa_axi_zero_heat_solid</code></td>
+</tr>
+<tr>
+<td>铜外加热面 <code>heatsource</code>，44</td>
+<td>常数 50000 W/m²，不挂上述零热流函数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>四个零热流 Profile 与三条 Energy 源必须配套。</strong> 只有零热流而漏掉能量源会切断该路径的传热。保留原生 Coupled 并同时加这套源会重复计算。</p>
+<h3>6.4 函数挂钩</h3>
+<p>在 <strong>用户自定义 → 函数挂钩（Function Hooks）</strong> 设置。<a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/pdf/Ansys_Fluent_UDF_Manual.pdf#page=490">Fluent 2025 R1 UDF 挂接说明</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>函数</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adjust</td>
+<td><code>pmf_tanasawa_axi_update</code></td>
+<td>必需，每内迭代刷新源</td>
+</tr>
+<tr>
+<td>Execute At End 第 1 项</td>
+<td><code>pmf_tanasawa_axi_commit</code></td>
+<td>必需，提交步末膜历史，内部执行已启用的轴线检查</td>
+</tr>
+<tr>
+<td>Execute At End 可选</td>
+<td><code>batch_metrics</code></td>
+<td>需要逐步统计时，在 commit 之后执行，先看第 9 节</td>
+</tr>
+<tr>
+<td>Execute At End 可选</td>
+<td><code>departure_watch_end</code></td>
+<td>脱离监测，自动 B24 入口添加，放在 commit 后，若有统计可排在统计之后</td>
+</tr>
+<tr>
+<td>Initialization</td>
+<td>留空</td>
+<td><code>_start</code> 是按需函数，不放这里</td>
+</tr>
+<tr>
+<td>Time Step</td>
+<td>固定步长，无需挂 UDF</td>
+<td><code>pmf_tanasawa_axi_deltat_shadow</code> 不能替代控制器</td>
+</tr>
+</tbody>
+</table></div>
+<p>未开 CSV 时，GUI 原包 End 只有 commit，自动 B24 原包依次为 commit 和 departure_watch_end。<code>_after_case</code>、<code>_after_data</code>、<code>_version</code> 由 Fluent 随读档或加载触发，不能再放进 Adjust 或 End。</p>
+<h2 id="s7">7　新算与续算的按需函数<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<p>在 <strong>用户自定义 → 函数 → 按需执行（Execute On Demand）</strong> 中一次选一个。以下用于自己搭建的普通 B24 库。若原启动器已完成准备并停在手动计算界面，不要重复执行。</p>
+<h3>新算</h3>
+<ol>
+<li>准备好已经初始化且预热完成的场，分配好 72 个 UDM，完成初始气核、温度、压力设置。预热前不要让尚未 start 的质量、能量源参加迭代。原包在流动时间 0.1 s、第 100 步从无气核预热档出发，利用 <code>seed_mesh.py</code> 设置坑内球冠气核及压差，气核顶点在坑口下方约 50 µm。<code>pmf_tanasawa_axi_start</code> 读取已存在的汽核，不会替你创建原气核。原包的初始过渡场不能只靠复制这 7 个源文件复现。</li>
+<li>完成第 6 节，固定步长先设置好再按需执行。原预热档初始短测值为 Tanasawa <code>1.25e-7 s</code>、Lee B <code>2.5e-7 s</code>。这些是成核阶段的基准，具体 case 仍需检查响应和步长敏感性。</li>
+<li>模型选择只执行一条。Lee B 执行 <code>pmf_tanasawa_axi_closure_adaptive_lee</code>。Tanasawa 执行 <code>pmf_tanasawa_axi_closure_local_tanasawa</code>。尤其注意 Tanasawa 常规库在读入 case 或 data 后会回到 probes 状态，必须在最后一次读档之后再选闭合。</li>
+<li>仅新建膜历史时执行 <code>pmf_tanasawa_axi_start</code>。确认新历史成功、时钟未提前推进。</li>
+<li>依次执行 <code>axis_drop_enable_auto</code> 和 <code>axis_drop_auto_status</code>，核对 <code>enabled=1</code>。本轴对称包按原设定启用轴线清理。若要输出逐步源和压力日志，再执行 <code>pmf_tanasawa_axi_step_trace_on</code>。<code>departure_watch_snapshot</code> 可查看当前气泡连通状态。</li>
+<li>Lee 若要复现原网格策略，按第 8 节完成 AMR 调度。先算 1 步并核对控制台，随后再试 10–20 步。核对 <code>[PM-LEE-BUILD]</code> 中的 <code>adaptive_lee</code> 和签名 27131，或 Tanasawa 的 <code>local_tanasawa</code>、23121。出现未准备缓存、错误相线程或壁历史时间不一致时应停止，重读最后一个完整档。</li>
+</ol>
+<h3>续算</h3>
+<ol>
+<li>从同一模型、相序、物理参数与网格历史的已接受 <code>.cas.h5</code> 和同名 <code>.dat.h5</code> 读入，核实库路径、72 个 UDM、挂接和实际物理时钟。未保存膜历史的纯流场不能用 resume 恢复原膜。不初始化、不重新 Patch。</li>
+<li>设置下一步时间步，最后一次读档后执行相应的模型选择函数，随后执行 <strong><code>pmf_tanasawa_axi_resume</code></strong>。不要再执行 start。确认 <code>RESUMED</code> 的时间和步号与存档一致。</li>
+<li>重新执行 <code>axis_drop_enable_auto</code> → <code>axis_drop_auto_status</code>，按需恢复日志、脱离监测和 AMR 命令。若只是同一会话在已接受步末改变步长，待 AMR 重绑定结束后设置新步长，再执行 <code>pmf_tanasawa_axi_retime</code>，核对 <code>[PM RETIME]</code>。重新读档应走 resume。</li>
+<li>原版读档时，Fluent 可能在 resume 之前查询旧源。普通 B24 的首个显式 VOF 步存在明显的汽库存变化偏差。常规库的手动挂接无法完成双源恢复。已有 Tanasawa 原档要做重启质量对照时，用独立的 TanaReplayBoth 试验包和配套入口，在 read_data 前后受控恢复。Lee 双源试验仅核验过指定的原始检查点。比较时分开记录两种读档策略的结果。</li>
+<li>不要调用 <code>batch_reset_history</code> 修复时间错误。不要修改模型签名或 UDM 时标来绕过检查。计算中断在未接受步时先回到最后完整档。</li>
+</ol>
+<p><strong>同一会话中，调 PISO 松弛值不触发以上新算或续算流程。</strong></p>
+<h2 id="s8">8　网格、保存与控制器<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<h3>Tanasawa 固定网格</h3>
+<p>原版不启用移动 AMR。开始计算时保留预热档的网格和已有悬挂节点层级。不要把 Lee 的网格命令加到 Tanasawa。</p>
+<h3>Lee B 自适应网格</h3>
+<p>要完整复现 Lee B，推荐保留原包 <code>launch_gui.py</code>、<code>solver/amr_schedule.py</code> 等整个入口。只编译 7 个文件不会自动建立网格注册器和定时命令。若在自己的 GUI 工程手工搭建，下面是原包的调度规格。</p>
+<ol>
+<li>关闭求解步内另外的自动 AMR，选择 hanging-node，最大细化级别 2，几何重构关。在 start/resume 后按需执行 <code>pmf_tanasawa_axi_amr_mark</code>。</li>
+<li>根据单元 <code>udm-63</code> 建立 Field Value → In Range 注册器，不求导、不缩放。加密用 <code>pmf_interface_band</code>，范围 0.5–1.5。粗化用 <code>pmf_coarsen_far</code>，范围 1.75–2.25。在 Manual Adapt 中分别选作细化和粗化条件。</li>
+<li>在 Calculation Activities → Execute Commands 设置<strong>每 2 个时间步</strong>调用一次下列三个操作，顺序必须保持，原脚本通过 <code>exterior_amr.jou</code> 串行执行。勿把这三个操作按每次内迭代挂到 Adjust。若移机，必须核对新工作目录和 journal 路径。</li>
+</ol>
+<pre><code class="language-text">/define/user-defined/execute-on-demand "pmf_tanasawa_axi_amr_begin::ml_tana_axi"
+/mesh/adapt/adapt-mesh
+/define/user-defined/execute-on-demand "pmf_tanasawa_axi_amr_rebind::ml_tana_axi"
+</code></pre>
+<p>该段只说明手动调度顺序。需先建好注册器和选择条件。若发生重映射，必须完成 rebind 再同步保存或继续计算。保护壁膜邻区及坑内网格，避免出现物理壁面数量或拓扑变化。原包会动态生成和校验调度。仅靠改 UDF 中的一个参数不能复现这套控制。</p>
+<h3>存档</h3>
+<p>B24 自动控制器的 <code>--save</code> 默认每 100 步保存完整 case/data，运行结束还会按控制器策略存档。单独编译没有自动设置文件保存。独立 GUI 工程请在 Calculation Activities → Autosave 同步设置 case 和 data，使用带步号的新文件名。并行保存前先完成 commit 和当步 AMR，再同步物理面的膜历史。手工另存前在 TUI 执行</p>
+<pre><code class="language-text">/define/user-defined/execute-on-demand "axis_harness_sync::ml_tana_axi"
+</code></pre>
+<p>并行多进程下核对 <code>changed_owner_faces=0</code>，随后 Write Case &amp; Data。需要自动化时应在相应保存步、写文件前调度同步，并用一次写出再读入验证顺序。首次使用独立 GUI 工程，建议先做一次保存、重读、续算一步的对照。仅挂 <code>departure_watch_end</code> 会输出连通性，不会自行停止求解。分段控制、回退和脱离判断由完整包的 <code>b24.py</code> 实现。</p>
+<h2 id="s9">9　微液层、壁温与逐步统计<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<h3>逐步 CSV</h3>
+<p>常规包默认不挂 <code>batch_metrics</code>。独立工程若需要，先在 Fluent <strong>实际工作目录</strong> 建立可写的 <code>reports</code> 和 <code>diagnostics</code> 子文件夹，再到 Execute At End 按以下次序设置。若不需要脱离监测，可省略最后一项。</p>
+<pre><code class="language-text">pmf_tanasawa_axi_commit::ml_tana_axi
+batch_metrics::ml_tana_axi
+departure_watch_end::ml_tana_axi
+</code></pre>
+<ul>
+<li><code>batch_metrics</code> 每计算步末检查数据并输出 <code>reports/step_metrics_part0.csv</code>、<code>step_metrics_part1.csv</code> 等。源码按分区写出，不自动生成全局汇总。并行时质量、功率和库存按分区求和，平均壁温及平均膜厚按有效壁面面积加权，极值要排除无壁面的分区。结果按物理时间和步号对齐，回退过的试算段另行剔除。</li>
+<li>平均膜厚的分母包含所选的无膜壁面。若只关心有膜区，另按有效膜面面积统计。<code>batch_metrics</code> 的 CSV 只含分区汇总，不能恢复每个面上的厚度分布。</li>
+<li><code>batch_io.c</code> 的通用导出逻辑只覆盖前 64 个 UDM 槽位，完整 B24 仍要求分配 72 个。需要壁面分布时，在已接受步末按需执行 <code>batch_export_faces</code>，查看 <code>diagnostics/udm_faces_s&lt;步号&gt;_part&lt;分区&gt;.csv</code>。保留完整 case/data 以便复算。</li>
+<li>报告路径不可写、膜历史尚未提交或字段非法会触发停止。单独挂接后先测一步，核对 CSV 的 step、time_s、invalid_sample_count 和 nonfinite_count。原计时基准未启用此 CSV，附加开销没有实测。</li>
+<li>完整入口会重设回调列表，GUI 启动完成后再加可选统计并检查实际顺序。无界面的 b24 自动入口若要常驻输出，需在副本中调整 Python 的 End 列表并复验。仅将三个 C 文件编进库不会自动启用 CSV。</li>
+</ul>
+<h3>关键面变量</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">物理壁面 37、40 的面 UDM</th>
+<th>含义</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">20</td>
+<td>当前膜厚</td>
+<td>m</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td>已接受的历史时间</td>
+<td>s</td>
+</tr>
+<tr>
+<td style="text-align: right;">27</td>
+<td>最近一次生成时的初始膜厚</td>
+<td>m</td>
+</tr>
+<tr>
+<td style="text-align: right;">31</td>
+<td>历史签名</td>
+<td>无量纲</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td>该面累计蒸发质量</td>
+<td>kg</td>
+</tr>
+<tr>
+<td style="text-align: right;">35</td>
+<td>膜蒸发热流密度</td>
+<td>W/m²</td>
+</tr>
+<tr>
+<td style="text-align: right;">36</td>
+<td>模型重建的壁面温度</td>
+<td>K</td>
+</tr>
+<tr>
+<td style="text-align: right;">37</td>
+<td>记录的接触线扫过速度</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td>已接受步号</td>
+<td>无量纲</td>
+</tr>
+</tbody>
+</table></div>
+<p>面 UDM 和单元 UDM 含义不同。例如壁面 UDM20 是膜厚，单元 UDM20 是缓存索引。模型壁温取壁面 UDM36，不能直接用邻壁单元温度代替。单元 UDM27、29 分别为宏观净相变源和膜汽源，单位 kg/(m³·s)。Lee 刚完成 AMR 重映射时另查 UDM62 和重映射诊断。</p>
+<h2 id="s10">10　计算前最后核对<a aria-label="返回目录" class="up" href="#top">↑</a></h2>
+<ul class="check">
+<li><label><input type="checkbox"/>只改快速 PISO 时，确认三个松弛值与时间步，检查原模型挂接未变。</label></li>
+<li><label><input type="checkbox"/>独立 UDF 检查 72 个全局 UDM、1 条线性化宏观传质、2 条汽相质量源、3 条能量源、4 处零热流、1 个 Adjust 和 1 个必需的 commit。其他函数按需选用。</label></li>
+<li><label><input type="checkbox"/>第一步后核对选择的闭合、压力、泡核、源与膜历史。新气核尚未扫过原湿壁时，膜蒸发量可以为零。第一步完成不表示整周期精度得到验证。</label></li>
+<li><label><input type="checkbox"/>轴线清理有非守恒修改。必须单独记录 <code>[ASC APPLIED]</code> 中人工移除的液体和增加的蒸汽。此前的短窗计时不能证明整泡用时和精度。</label></li>
+<li><label><input type="checkbox"/>本清单核对了两套原版源码、编译回执、运行脚本、已有试算记录与 case/data。配套 ZIP 只包含说明、未修改的源码和校验清单，没有自动建模脚本、网格、初始化场、Python、DLL 或 Fluent。用户新 case、手工 GUI 新编译、附加统计与全周期未在本次重新运行。</label></li>
+</ul></main></body></html>

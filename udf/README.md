@@ -16,6 +16,14 @@ python -B export.py b24-lee ../export-lee
 
 ## 轴对称单坑
 
+### B24 手动编译与快速 PISO
+
+[在线操作手册](axisymmetric/b24-standalone/B24_manual.md) · [下载独立源码及离线手册 ZIP](https://github.com/hbdysq2911/feiteng/raw/refs/heads/main/udf/axisymmetric/b24-standalone/B24_Standalone_UDF.zip) · [SHA-256 校验清单](axisymmetric/b24-standalone/SHA256SUMS.txt)
+
+已有 PISO 算例只需按手册第 2 节设置松弛因子。独立编译时，解压后从 `Lee/` 和 `Tanasawa/` 中选一个目录，使用其中全部 3 个 C 文件和 4 个头文件。两套源码分别与下表的 `b24-lee`、`b24-tanasawa` 一致。包内附有可离线打开的 HTML 手册，不含初始场、网格或自动控制器。
+
+### 版本与导出标识
+
 | 导出标识 | 对应版本 | 用途 |
 |---|---|---|
 | [b6-tanasawa](axisymmetric/b6-tanasawa/model.c) | 第六版，12 月 24 日发布 | 宿主温度、独立膜和自适应控制 |

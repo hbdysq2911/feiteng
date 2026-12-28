@@ -6,6 +6,7 @@
 |---|---|
 | 单坑轴对称 Tanasawa，界面单元温度、独立微液层和外部自适应步长 | [B6](udf/axisymmetric/b6-tanasawa/model.c) |
 | 轴对称物理对照 | [B24 Lee](udf/axisymmetric/b24-lee/model.c) 和 [B24 Tanasawa](udf/axisymmetric/b24-tanasawa/model.c) |
+| B24 单坑手动设置与快速 PISO | [操作手册](udf/axisymmetric/b24-standalone/B24_manual.md) · [下载 Lee 与 Tanasawa 独立源码包](https://github.com/hbdysq2911/feiteng/raw/refs/heads/main/udf/axisymmetric/b24-standalone/B24_Standalone_UDF.zip) |
 | Lee 表面模型和早期 Tanasawa | [Lee Surface B](udf/axisymmetric/lee-surface-b/model.c) 和 [Tanasawa GUI](udf/axisymmetric/tanasawa-gui/model.c) |
 | 轴对称、二维平面、三维模板的四种相变模型 | [10 月 27 日 C1 v2](udf/c1-v2/) |
 | 早期六组工况及配套区域设置 | [批量对照](udf/batch/) |

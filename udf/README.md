@@ -1,6 +1,6 @@
 # Fluent 相变 UDF 源码索引
 
-这是用于版本管理和重建的源码快照。提供 16 个导出标识，包含 7 套轴对称实现、6 组早期对照、2 个重启基线及一套 12 种组合的多模型包。重复内容按 SHA-256 只存一次。`versions.json` 给出每个版本的项目相对来源、导出路径、实际对象路径和完整指纹。
+这是用于版本管理和重建的源码快照。提供 19 个导出标识，包含 7 套轴对称实现、6 组早期对照、2 个重启基线、一套 12 种组合的多模型包及 3 套双凹坑验证源码。重复内容按 SHA-256 只存一次。`versions.json` 给出每个版本的项目相对来源、导出路径、实际对象路径和完整指纹。
 
 ## 校验与导出
 
@@ -13,6 +13,10 @@ python -B export.py b24-lee ../export-lee
 ```
 
 导出后在独立工作目录编辑。不要仅下载一个 `model.c` 或直接修改 `shared` 里的公共文件。原始 UDF、配置和头文件按字节保留，本目录的 `.gitattributes` 禁止 Git 自动转换换行。七套新版 `solver/run_portable.py` 去掉了硬编码安装盘符，支持通过 `config.json` 的 `fluent_exe` 或环境变量 `AWP_ROOT251` 定位 Fluent，原始脚本和公开脚本的散列分别记录。
+
+## 双凹坑 R1
+
+[平面 2 mm、平面 3 mm、三维 2 mm 的构建及挂接说明](doublepit/r1/README.md)。导出标识为 `doublepit-r1-planar-2mm`、`doublepit-r1-planar-3mm`、`doublepit-r1-3d-2mm`。目前为短窗验证版，存在启动压力和加密后源项偏差。
 
 ## 轴对称单坑
 

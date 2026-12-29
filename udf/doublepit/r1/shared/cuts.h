@@ -1,0 +1,99 @@
+/* Geometric PLIC per mixed cell, unit depth in plane, tetrahedra in space. */
+#if PM_DIM==2
+static double cut_area(PMCell *p){
+ double lo=1.e99,hi=-1.e99,dist[PM_IH_MAX_VERTICES],len=0;
+ int k,n=p->ih_npolygon,step;
+ for(k=0;k<n;k++){
+  PMIHPoint a=p->ih_polygon[k];
+  dist[k]=-((a.x-p->x)*p->nx+(a.r-p->y)*p->ny)/p->h;
+  lo=fmin(lo,dist[k]);hi=fmax(hi,dist[k]);
+ }
+ for(step=0;step<44;step++){
+  double m=.5*(lo+hi),x[PM_IH_MAX_VERTICES+4],y[PM_IH_MAX_VERTICES+4];
+  double area=0,px=0,py=0;
+  int cnt=0,hit=0;
+  for(k=0;k<n;k++){
+   int j=(k+1)%n;
+   PMIHPoint a=p->ih_polygon[k],b=p->ih_polygon[j];
+   if(dist[k]<=m){x[cnt]=a.x-p->x;y[cnt++]=a.r-p->y;}
+   if((dist[k]<=m)!=(dist[j]<=m)){
+    double t=(m-dist[k])/(dist[j]-dist[k]);
+    x[cnt]=a.x-p->x+t*(b.x-a.x);y[cnt]=a.r-p->y+t*(b.r-a.r);
+    if(hit++)len=hypot(px-x[cnt],py-y[cnt]);
+    px=x[cnt];py=y[cnt];cnt++;
+   }
+  }
+  for(k=0;k<cnt;k++){int j=(k+1)%cnt;area+=x[k]*y[j]-x[j]*y[k];}
+  if(.5*fabs(area)<p->av*p->V)lo=m;else hi=m;
+ }
+ return len;
+}
+#else
+#include "simplex.h"
+static double cut_area(PMCell *p){
+ int i;double d[4];
+ for(i=0;i<4;i++)d[i]=-((p->xyz[i][0]-p->x)*p->nx+(p->xyz[i][1]-p->y)*p->ny+(p->xyz[i][2]-p->z)*p->nz);
+ return b7_interface(d,4,p->av,p->V);
+}
+#endif
+static int pm_ih_reconstruct(void){
+ int i;
+ pm_source_count=pm_ih_patch_count=pm_ih_cut_rejected=0;
+ for(i=0;i<pm_nc;i++){
+  PMCell *p=&pm_cells[i];
+  if(p->heat_required||(p->av>1.e-5&&p->av<1.-1.e-5))pm_source_cells[pm_source_count++]=i;
+ }
+ return 1;
+}
+static int pm_ih_evaluate_cell(double dt){
+ double Ts=PM_TSAT_CONST,K=pm_tanasawa_coefficient(pm_reference_rhov(Ts),PM_HFG,Ts,PM_RV,PM_ACCOMMODATION);
+ int k;
+ for(k=0;k<pm_source_count;k++){
+  PMCell *p=&pm_cells[pm_source_cells[k]];
+  PMIHHeat heat;double A,eta=0.,area,rate;int j;
+  if(!(p->av>1.e-5&&p->av<1.-1.e-5))continue;
+  if(p->ga<=1.){pm_ih_cut_rejected++;continue;}
+  A=cut_area(p);
+  if(!(A>0)||!pm_finite(A)){pm_die("PLIC area invalid.");return 0;}
+  pm_ih_patch_count++;
+  for(j=p->first;j>=0;j=pm_faces[j].next)
+   if(pm_faces[j].thermal)eta=fmax(eta,pm_faces[j].film_duration/dt);
+  area=A*(1.-eta);
+  pm_ih_shadow_area+=A-area;
+  p->udm[PC_IH_GEOM]=A/p->V;
+  if(area<=0)continue;
+  if(!pm_ih_cell_heat(p->T,Ts,PM_HFG,K,&heat)){pm_die("Interface temperature invalid");return 0;}
+  rate=heat.flux*area/p->V;
+  p->macro=rate;
+  if(rate>0.){p->ih_pos=rate;pm_closure_audit.evap+=rate*p->V;}
+  else{p->ih_neg=-rate;pm_closure_audit.cond-=rate*p->V;}
+  p->udm[PC_IH_ACTIVE]=area/p->V;p->udm[PC_IH_TI]=area/p->V*p->T;p->udm[PC_IH_TSAT]=area/p->V*Ts;
+  pm_closure_audit.usable+=area;pm_ih_heat_W+=heat.heat*area;
+ }
+ return 1;
+}
+/* Discrete connected-component detachment monitor, does not edit alpha. */
+static void dp_watch(void){
+ int i,j,head,tail,attached=0,free_count=0;
+ double volume=0,largest=0;
+ if(pm_rank()!=0)return;
+ if(!pm_ih_labels)pm_ih_labels=(int*)calloc(pm_nc,sizeof(int));
+ if(!pm_ih_labels){pm_die("Unable to allocate labels");return;}
+ memset(pm_ih_labels,0,sizeof(int)*pm_nc);
+ for(i=0;i<pm_nc;i++)if(!pm_ih_labels[i]&&pm_cells[i].av>=.5){
+  int wet=0;double size=0;
+  pm_ih_labels[i]=1;tail=1;pm_queue[0]=i;
+  for(head=0;head<tail;head++){
+   PMCell *c=&pm_cells[pm_queue[head]];
+   if(c->first>=0||pm_seed_cell(c->zone))wet=1;
+   size+=c->av*c->V;
+   for(j=0;j<c->nn;j++){
+    int v=pm_neighbors[c->off+j];
+    if(!pm_ih_labels[v]&&pm_cells[v].av>=.5){pm_ih_labels[v]=1;pm_queue[tail++]=v;}
+   }
+  }
+  volume+=size;
+  if(tail>=8){if(wet)attached++;else{free_count++;largest=fmax(largest,size);}}
+ }
+ Message("[DP] step=%lld attached=%d detached=%d largest=%.14g total50=%.14g patches=%d degenerate=%d\n",(long long)N_TIME,attached,free_count,largest,volume,pm_ih_patch_count,pm_ih_cut_rejected);
+}

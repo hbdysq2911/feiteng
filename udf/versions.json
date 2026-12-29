@@ -927,5 +927,155 @@
         "sha256": "7f8086a9db11dc6191cf73743851a4c397f6470dbba321aec35153a3b8dd9b4f"
       }
     }
+  },
+  "doublepit-r1-planar-2mm": {
+    "origin": "DoubleB6/stage3/P2_2mm",
+    "profile": "tanasawa-ml",
+    "release": "R1_P2_2mm",
+    "receipt_matched_files": 8,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/shared/cuts.h",
+        "sha256": "5ec97399ad05aacd3a2424bd4de25bf3b75fbd7e0434dd87bc4e1c4351a59eb8"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/shared/film_reservoir.h",
+        "sha256": "bc6257a938fc1faf034b80303ee40d8af9fb8b4c417f4c3e2b334d4ffe40c905"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/planar-2mm/model.c",
+        "sha256": "b1db956b2292db50f5351820eed017efc1b3077526d7f05d818f0c2cfcc9a94f"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/planar-2mm/r1_config.h",
+        "sha256": "cdaa19bbd69a8415aad47a8784b2b7eb277aea2f7620d0c04310d501644443d0"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/planar-2mm/build.py",
+        "sha256": "5c29021d8ad4c16e6153816f0bbe360067c675cdb025a17b935eadb391859745"
+      },
+      "config.json": {
+        "path": "doublepit/r1/planar-2mm/config.json",
+        "sha256": "3d6cf3ff78bf31f85cf3b841a9674b83ad4f9570b83fa7834766193d142a0b63"
+      }
+    }
+  },
+  "doublepit-r1-planar-3mm": {
+    "origin": "DoubleB6/stage3/P2_3mm",
+    "profile": "tanasawa-ml",
+    "release": "R1_P2_3mm",
+    "receipt_matched_files": 8,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/shared/cuts.h",
+        "sha256": "5ec97399ad05aacd3a2424bd4de25bf3b75fbd7e0434dd87bc4e1c4351a59eb8"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/shared/film_reservoir.h",
+        "sha256": "bc6257a938fc1faf034b80303ee40d8af9fb8b4c417f4c3e2b334d4ffe40c905"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/planar-3mm/model.c",
+        "sha256": "cebae33b7fed02552cfea687205ee1da6761c82c37779719f456d5045225c678"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/planar-3mm/r1_config.h",
+        "sha256": "53b7a827931ce47cd934ae312f481170a6121dd7cd6489aec79bd59da994a630"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/planar-3mm/build.py",
+        "sha256": "21956b6d516a42291fac4b44ff36542f48f42443adba449ee0e88be1549284e1"
+      },
+      "config.json": {
+        "path": "doublepit/r1/planar-3mm/config.json",
+        "sha256": "edb5df96fb8b5bdb4432af50368eee33f069d943a3c068e42c1d872090e6df4f"
+      }
+    }
+  },
+  "doublepit-r1-3d-2mm": {
+    "origin": "DoubleB6/stage3/D3_2mm",
+    "profile": "tanasawa-ml",
+    "release": "R1_D3_2mm",
+    "receipt_matched_files": 8,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/shared/cuts.h",
+        "sha256": "5ec97399ad05aacd3a2424bd4de25bf3b75fbd7e0434dd87bc4e1c4351a59eb8"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/shared/film_reservoir.h",
+        "sha256": "bc6257a938fc1faf034b80303ee40d8af9fb8b4c417f4c3e2b334d4ffe40c905"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/3d-2mm/model.c",
+        "sha256": "52463cc1fd17bef12e247f58fc088c5ce91be09c798816e427b0abf62c453ad7"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/3d-2mm/r1_config.h",
+        "sha256": "b2c63a541fc9a7d4eecf3fba719c0f447b92c50d8535c853638c736e9c464507"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/3d-2mm/build.py",
+        "sha256": "ac8b49b119e694617d58ffd3a9bc0d0a78d59e82416f44b33040609a49da37b2"
+      },
+      "config.json": {
+        "path": "doublepit/r1/3d-2mm/config.json",
+        "sha256": "19010ad611e7fb4dd10f0eb18eeb43e4a339d9184e5b3532e958a8acaaeeb2fa"
+      }
+    }
   }
 }

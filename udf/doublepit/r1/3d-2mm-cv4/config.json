@@ -1,0 +1,14 @@
+{
+  "fluent_exe": "",
+  "model": "D3_2mm",
+  "dimension": 3,
+  "lib": "dp3cv4",
+  "prefix": "tana_dp3",
+  "pitch_mm": 2,
+  "wall": [
+    35,
+    38,
+    39
+  ],
+  "signature": 73224
+}

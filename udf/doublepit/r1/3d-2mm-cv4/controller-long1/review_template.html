@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双凹坑 · 计算回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142e43;font:16px/1.55 "Microsoft YaHei",sans-serif}main{max-width:1250px;margin:auto;padding:25px}header,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{font-size:26px;margin:.3em 0}small,.note{color:#536779;font-size:14px}a{color:#006b72}section{background:white;border:1px solid #d6e1eb;padding:15px;margin:15px auto;border-radius:10px}img{width:100%;display:block}input{accent-color:#007674;flex:1;min-width:140px}button,select{font:inherit;border-radius:6px;padding:7px 14px;border:1px solid #bdcddc;background:white;color:#174268;cursor:pointer}button{color:white;background:#075e65}canvas{width:100%;height:202px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(147px,1fr));gap:10px;margin-top:14px}#cards div{background:#eaf2f6;padding:9px 12px;border-radius:7px}b{display:block;font-size:19px;font-variant-numeric:tabular-nums}#pos{font-variant-numeric:tabular-nums}
+</style>
+<main><header><div><small>DOUBLEB6　/　R1　/　3D　/　2 mm</small><h1>双凹坑的温度和气相体积分数</h1></div><a href="monitor.csv">逐步监测 CSV</a></header>
+<section><div class="toolbar"><button id="play">播放</button><input id="scrub" type="range" min="0" step="1" value="0" aria-label="已保存截面"><span id="pos"></span></div>
+<img id="frame" alt="中央截面实际单元的气相分数和温度"><div id="cards"></div></section>
+<section><div class="toolbar"><select id="which" aria-label="曲线变量"></select><small>横轴为植核后时间，单位 ms　·　标记为当前画面</small></div>
+<canvas id="graph"></canvas></section>
+<p class="note">静态快照。再次运行 Review.cmd 可读取最新记录。截图按实际存档顺序播放，帧间不插值。中央截面只展示坑口附近，完整温度与汽率场见 fields。显示色阶不会改变数值场。长序列图可能抽点，逐步值以 stats 和 CSV 为准。</p></main>
+<script>const data=/*RUN_DATA*/,xs=data.x,fs=data.frames,by=new Map(xs.map(r=>[r[0],r])),get=k=>document.getElementById(k);
+const labels=[['步号',1],['植核时间 ms',1],['时间步 ns',1e9],['内迭代数',1],['连续性残差',1],['最高绝压 kPa',1e-3],['总汽量 nL',1e12],['坑外汽量 nL',1e12],['膜蒸发率 ng/s',1e12],['最大膜厚 μm',1e6],['左坑壁温 °C',1],['右坑壁温 °C',1],['平台壁温 °C',1]];
+function val(r,j){return r[j]*labels[j][1]-(j>9?273.15:0)}
+const sel=get('which'),scr=get('scrub');labels.forEach(([t],i)=>{if(i>1)sel.add(new Option(t,i))});sel.value=6;scr.max=fs.length-1;scr.value=fs.length-1;
+function draw(){let j=+sel.value,cv=get('graph'),w=cv.clientWidth,h=202,c=cv.getContext('2d');cv.width=w*2;cv.height=h*2;c.scale(2,2);let a=Infinity,b=-Infinity;for(let r of xs){a=Math.min(a,val(r,j));b=Math.max(b,val(r,j))}
+let p=(b-a)*.1||Math.abs(b)*.001||1e-8;a-=p;b+=p;let X=x=>115+(w-144)*(x-xs[0][1])/(xs[xs.length-1][1]-xs[0][1]||1),Y=x=>15+145*(b-x)/(b-a);c.font='13px Arial';c.fillStyle='#4c6679';for(let k=0;k<4;k++){let n=b-(b-a)*k/3;c.fillText(n.toPrecision(6),5,Y(n)+4);c.fillRect(112,Y(n),w-140,.3)}
+c.fillText(xs[0][1].toPrecision(5),100,192);c.textAlign='right';c.fillText(xs[xs.length-1][1].toPrecision(5),w-25,192);c.strokeStyle='#117872';c.lineWidth=2;c.beginPath();for(let r of xs)c.lineTo(X(r[1]),Y(val(r,j)));c.stroke();let r=by.get(fs[+scr.value][0]);c.fillStyle='#d34c22';c.beginPath();c.arc(X(r[1]),Y(val(r,j)),5,0,Math.PI*2);c.fill()}
+function show(){let [k,file]=fs[+scr.value],r=by.get(k);get('frame').src='frames/'+file;get('pos').textContent='步 '+k+'　/　'+r[1].toFixed(7)+' ms';get('cards').innerHTML=[2,5,6,7,9,3].map(j=>'<div><small>'+labels[j][0]+'</small><b>'+Number(val(r,j).toPrecision(6))+'</b></div>').join('');draw()}
+let timer=null;get('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;get('play').textContent='播放'}else{timer=setInterval(()=>{scr.value=(+scr.value+1)%fs.length;show()},380);get('play').textContent='暂停'}};scr.oninput=show;sel.onchange=draw;window.onresize=draw;show()</script></html>

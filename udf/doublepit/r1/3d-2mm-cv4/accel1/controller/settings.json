@@ -1,0 +1,8 @@
+{
+  "target_age_ms": 20.0,
+  "server_processes": 8,
+  "max_iterations": 90,
+  "max_retries": 6,
+  "reserve_gb": 5,
+  "temperature_relax": 0.9
+}

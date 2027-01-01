@@ -54,3 +54,5 @@ python -B export.py b24-lee ../export-lee
 [三维 CV3 分两次拟合界面法向](doublepit/r1/3d-2mm-cv3/README.md) 的导出标识为 `doublepit-r1-3d-2mm-cv3`。历史签名 73223。仅用于独立的三维验证。
 
 [三维 CV4 几何初值与两次体积拟合](doublepit/r1/3d-2mm-cv4/README.md) 的导出标识为 `doublepit-r1-3d-2mm-cv4`。历史签名 73224。仅用于独立的三维验证。
+
+[平面双凹坑 Long1 续算修复 Fix1 和独立上浮加密网格 Path1](doublepit/r1/planar-fix1/README.md)。两个间距各有两个导出版本，历史签名不可混用。

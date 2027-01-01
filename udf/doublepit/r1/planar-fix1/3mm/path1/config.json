@@ -1,0 +1,14 @@
+{
+  "fluent_exe": "",
+  "model": "P2_3mm",
+  "dimension": 2,
+  "lib": "dp2r3",
+  "prefix": "tana_dp2",
+  "pitch_mm": 3,
+  "wall": [
+    35,
+    38,
+    39
+  ],
+  "signature": 72331
+}

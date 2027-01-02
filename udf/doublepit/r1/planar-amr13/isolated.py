@@ -11,7 +11,8 @@ def launch(cmd,tag,exe=sys.executable):
   rc=subprocess.call([exe,'-B','-X','utf8',*cmd,'--isolated'],cwd=s,stdout=a0,stderr=b)
  log('finished',tag,rc)
  if rc:raise RuntimeError('failed '+tag)
-while psutil.pid_exists(int(sys.argv[1])):time.sleep(2)
+if len(sys.argv)>1:
+ while psutil.pid_exists(int(sys.argv[1])):time.sleep(2)
 py=rel/'DoubleB6_2D_2mm_Long1/runtime/python.exe'
 for n,order in [(2,['ref','adapt','plain']),(3,['plain','adapt','ref'])]:
  for kind in order:
@@ -22,5 +23,8 @@ for n,order in [(2,['ref','adapt','plain']),(3,['plain','adapt','ref'])]:
    if time.monotonic()>=limit:log('still busy',busy(),available());sys.exit(2)
    time.sleep(3)
   launch(['native_amr.py',kind,str(n),'4'],kind+str(n),py)
- launch(['match13.py',str(n)],'match'+str(n))
+ if not (v/'isolated'/f'match{n}.json').exists():
+  label=f'match{n}'
+  if (v/'isolated'/(label+'.out')).exists():label+='_'+str(time.time_ns())
+  launch(['match13.py',str(n)],label)
 log('complete')

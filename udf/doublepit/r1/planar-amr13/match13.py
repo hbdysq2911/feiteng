@@ -24,7 +24,7 @@ def match(g,h):
  _,ii,jj=np.intersect1d(key(g['X']),key(h['X']),return_indices=True)
  keep=(abs(g['V'][ii]-h['V'][jj])<1e-19)&(g['zone'][ii]==h['zone'][jj])
  i,j=ii[keep],jj[keep];assert abs(g['X'][i]-h['X'][j]).max()<1e-12
- assert len(i)>=get(r/f'path{n}/mesh.json')['retained']-10
+ assert len(i)>=get(s.parents[1]/f'runs/stage13/path{n}/mesh.json')['retained']-10
  assert int((g['A'][i]!=0).sum())==np.count_nonzero(g['A']) and int((h['A'][j]!=0).sum())==np.count_nonzero(h['A'])
  assert np.isin(g['owner'],i).all() and np.isin(h['owner'],j).all()
  d={}

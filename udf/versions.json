@@ -2089,5 +2089,59 @@
         "sha256": "c8e6ccb1ff2508fdab99ada63c7c28242921606a1726e9bfed08a057b0edbb4c"
       }
     }
+  },
+  "doublepit-r1-3d-2mm-cv4-amr2": {
+    "origin": "DoubleB6/amr2/safe_xchg",
+    "profile": "tanasawa-ml",
+    "release": "R1_D3_2mm_CV4_AMR2",
+    "receipt_matched_files": 9,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/3d-2mm-cv4/accel2/cuts.h",
+        "sha256": "bd4c7394f8286918443f4cf67eae7104f9496e40b822717f725ec869eb00ee6a"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/3d-2mm-cv4/accel1/film_reservoir.h",
+        "sha256": "1625b99a88d023a7d819a0af736ec1ce1de7ded16fb4d30bd39c9f72e664380f"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/3d-2mm-cv4/amr2/model.c",
+        "sha256": "9e897cfe328aa03f6a5ff8c52cbea65e5bcbd517ade95656979e0c757d0e984a"
+      },
+      "source/pit_lvira.h": {
+        "path": "doublepit/r1/3d-2mm-cv2/pit_lvira.h",
+        "sha256": "c70ac009db20d63bfe83df5146b50bd75790593d51bb067e0a98ae3900b5a514"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/3d-2mm-cv4/amr2/r1_config.h",
+        "sha256": "6d1efd21f98ecc0ddc534b25fe8c904ee70bbcb5ec19297777390c8b2b9448c1"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/3d-2mm-cv4/build.py",
+        "sha256": "ca4e6da60c8928f8548f6eaaeec408c2b7b80181b17f00552db71fa01d12dd7c"
+      },
+      "config.json": {
+        "path": "doublepit/r1/3d-2mm-cv4/config.json",
+        "sha256": "d9a979f0a80a5eaadba63ca1648aafaa9dbbc03e08a1e46dbe7cd4ca8c749d79"
+      }
+    }
   }
 }

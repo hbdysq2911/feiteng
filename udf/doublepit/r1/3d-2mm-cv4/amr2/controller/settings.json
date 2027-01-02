@@ -1,0 +1,21 @@
+{
+  "target_age_ms": 20.0,
+  "recompute_on_drift": true,
+  "server_processes": 24,
+  "max_iterations": 90,
+  "max_retries": 6,
+  "reserve_gb": 5,
+  "temperature_relax": 0.9,
+  "amr": {
+    "check_steps": 20,
+    "max_level": 6,
+    "max_cells": 1100000,
+    "batch_parents": 18000,
+    "min_batch": 32,
+    "near_um": 100,
+    "corridor_um": 500,
+    "rise_um": 125,
+    "band_mm": 0.5,
+    "release_mm": 1.2
+  }
+}

@@ -1735,5 +1735,105 @@
         "sha256": "f0180c951fc048de951c82c5ee3309a7de12e7969a36f9eeecaad2a21c0a1a74"
       }
     }
+  },
+  "doublepit-r1-planar-2mm-fast1": {
+    "origin": "DoubleB6/stage11/PathFast1/P2",
+    "profile": "tanasawa-ml",
+    "release": "R1_P2_2mm_PATHFAST1",
+    "receipt_matched_files": 8,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/planar-fast1/shared/cuts.h",
+        "sha256": "01da68d8b69d3a718d7979e5e816e6a74ccc1d5083070f4b5e50f000e64f5744"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/planar-fast1/shared/film_reservoir.h",
+        "sha256": "bd76b3293d41e3869fde7c40e08b06219c3cf73db8ecd059954ae7b03e20bc7e"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/planar-fast1/2mm/model.c",
+        "sha256": "f54e8613a4bbc2a3c5807281efd0dfb27279fd88b9d92075130b4178577514c1"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/planar-fix1/2mm/path1/r1_config.h",
+        "sha256": "b5b5a96fbbbbd0e299830c566728af33022dcd38f104470b7c809d3ed46ea28e"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/planar-2mm/build.py",
+        "sha256": "5c29021d8ad4c16e6153816f0bbe360067c675cdb025a17b935eadb391859745"
+      },
+      "config.json": {
+        "path": "doublepit/r1/planar-fix1/2mm/path1/config.json",
+        "sha256": "99e59227efc199669a50d19e154c86aa491d4d553ac2dc10eddd010bb0ecc817"
+      }
+    }
+  },
+  "doublepit-r1-planar-3mm-fast1": {
+    "origin": "DoubleB6/stage11/PathFast1/P3",
+    "profile": "tanasawa-ml",
+    "release": "R1_P2_3mm_PATHFAST1",
+    "receipt_matched_files": 8,
+    "definitions": {},
+    "udm": 72,
+    "files": {
+      "source/cuts.h": {
+        "path": "doublepit/r1/planar-fast1/shared/cuts.h",
+        "sha256": "01da68d8b69d3a718d7979e5e816e6a74ccc1d5083070f4b5e50f000e64f5744"
+      },
+      "source/film_reservoir.h": {
+        "path": "doublepit/r1/planar-fast1/shared/film_reservoir.h",
+        "sha256": "bd76b3293d41e3869fde7c40e08b06219c3cf73db8ecd059954ae7b03e20bc7e"
+      },
+      "source/interface_heat.h": {
+        "path": "doublepit/r1/shared/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "source/model.c": {
+        "path": "doublepit/r1/planar-fast1/3mm/model.c",
+        "sha256": "2e552b318be8f39a90f6249b5fb76ed2cb9e155ceff6419d0a986f14daa4df3d"
+      },
+      "source/r1_config.h": {
+        "path": "doublepit/r1/planar-fix1/3mm/path1/r1_config.h",
+        "sha256": "65cae0c14d7f23dc431e61e84a7410cc3e915a9e4e3ee0537c259d5226a64c4b"
+      },
+      "source/seed.c": {
+        "path": "doublepit/r1/shared/seed.c",
+        "sha256": "de9a185a703636b3ea2ed22ba4f27a4993a51bd8cf5b3d8d5812a9a41527c16a"
+      },
+      "source/simplex.h": {
+        "path": "doublepit/r1/shared/simplex.h",
+        "sha256": "ffd4dc36deba8e4dcfc6c6e2560030096a6f4b2fcccf29aa9a049e262d87f0e2"
+      },
+      "source/sync.c": {
+        "path": "doublepit/r1/shared/sync.c",
+        "sha256": "9100db50a80d45fd0d0438201f4981aa7e86f1e89dd593e3719a03064dbbb39f"
+      },
+      "build.py": {
+        "path": "doublepit/r1/planar-3mm/build.py",
+        "sha256": "21956b6d516a42291fac4b44ff36542f48f42443adba449ee0e88be1549284e1"
+      },
+      "config.json": {
+        "path": "doublepit/r1/planar-fix1/3mm/path1/config.json",
+        "sha256": "c8e6ccb1ff2508fdab99ada63c7c28242921606a1726e9bfed08a057b0edbb4c"
+      }
+    }
   }
 }

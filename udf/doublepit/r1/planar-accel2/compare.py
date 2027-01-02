@@ -1,7 +1,7 @@
 from metrics import *
 import traceback,contextlib,io
 def jobs(n):
- for q in ['base','energy' if n==3 else 'energy-new','both','tight','refplus','jac','jstrict','jhalf','jmid','jsafe','jref','jlite','jmod','jac-b','base-b','jbase','best','final','fast']:
+ for q in ['base','energy' if n==3 else 'energy-new','both','startup','tight','refplus','jac','jstrict','jhalf','jmid','jsafe','jref','jlite','jmod','jac-b','base-b','jbase','best','final','fast']:
   d=directory(n,q)
   if (d/'current.json').exists() and get(d/'current.json')['step']>=104:yield q
 def compare(n,q,p):

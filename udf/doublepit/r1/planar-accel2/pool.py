@@ -15,6 +15,18 @@ def hidden(*a,**kw):
 pf.launch_fluent=hidden
 l.user_ready=lambda *p:True
 session=l.session
+# Ask Fluent for native per-window costs outside the application wall timer.
+invoke=l.demand
+def traced(solver,hook):
+ result=invoke(solver,hook)
+ if hook in ('tana_dp2_fast_profile_reset','tana_dp2_fast_profile'):
+  try:
+   tm=solver.tui.parallel.timer
+   if hook.endswith('_reset'):tm.reset()
+   else:tm.usage()
+  except Exception as exc:print('Optional performance timer unavailable:',str(exc)[:160],flush=True)
+ return result
+l.demand=traced
 record=online.OnlineRecords
 sol=None;home=None
 class Lease:

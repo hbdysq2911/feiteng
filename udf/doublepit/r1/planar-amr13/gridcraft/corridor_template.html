@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移动界面加密覆盖检查 · 双凹坑平面网格</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#132c43;font:15px/1.5 "Segoe UI","Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1260px;margin:auto;padding:23px 28px 32px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:.015em}h2{font-size:18px}small,.sub,.legend,summary,.source{font-size:13px;color:#50657a}p{color:#465d72}.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}.eyebrow{font-size:12px;letter-spacing:.12em;color:#007363;font-weight:700;margin-bottom:4px}
+button,select{font:inherit;color:inherit;cursor:pointer;border-radius:6px;border:1px solid #cdd9e2;padding:5px 11px;background:white}button:hover,select:hover{border-color:#17776b}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1d86d4;outline-offset:2px}button[aria-pressed=true]{color:white;background:#143e57;border-color:#143e57}
+.controls,.group,.legend,.ticks{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.controls{justify-content:space-between;gap:10px;margin:18px 0 13px}.group,label{font-size:14px}.group>span,label{color:#475d70}#ticks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;flex:1}.ticks button{padding:6px 4px;font-size:14px}.ticks>button{padding:6px 12px}.ticks b{margin-right:6px;font:600 13px "Segoe UI",sans-serif;opacity:.77}
+#summary{padding:11px 15px;background:#e6eff9;margin:12px 0 10px;border-left:3px solid #265b88;font-size:15px;color:#203b53}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:white;border:1px solid #dce3ea;border-radius:9px;padding:12px 15px 14px}.row{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}.row p{font-size:13px}.legend{justify-content:center;gap:12px 20px;margin-bottom:10px}.legend i{display:inline-block;width:13px;height:10px;vertical-align:baseline;background:var(--col);border-radius:2px;margin-right:5px}
+canvas{width:min(100%,max(340px,48vh));display:block;height:auto;margin:5px auto}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;border-top:1px solid #dbe3ea;padding-top:8px} .metrics small{display:block;font-size:13px}.metrics b{font-size:22px;color:#04685b}.metrics b.bad{color:#b13530}.metrics b.dark{color:#234359} .section{background:white;border:1px solid #dce3ea;margin-top:14px;padding:16px;border-radius:9px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}th,td{padding:7px 10px;border-bottom:1px solid #e4ebef}th{color:#506379;font-weight:500}th:first-child,td:first-child{text-align:left}tbody tr.active{background:#eaf7f5}td.warn{color:#b13530;font-weight:600}summary{cursor:pointer;font-weight:600}details{margin-top:14px}details p{font-size:14px;padding:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.sub{margin-top:6px}#gap{font-size:14px;font-weight:600;white-space:nowrap;color:#86500d}.scroll{overflow-x:auto}
+@media(max-width:850px){main{padding:15px 12px}#ticks{flex-basis:100%;grid-template-columns:repeat(4,1fr)}.ticks>button{order:2}.metrics small{font-size:11px}.panel{padding:10px}.row p{font-size:12px}.metrics b{font-size:18px}}@media(max-width:640px){.cards{grid-template-columns:1fr}.legend{gap:7px}.controls{gap:8px}h2{font-size:16px}.metrics b{font-size:21px}}@media print{body{background:white}main{padding:0}.controls,.ticks,.source{display:none}.cards{grid-template-columns:1fr 1fr}canvas{width:90%}.panel{break-inside:avoid}}
+</style>
+<main>
+<header class="head"><div><div class="eyebrow">双凹坑 · 平面二维　/　第 13 阶段</div><h1>加密区域能跟上气泡吗？</h1>
+<p>用八个预设位置检查上浮与并合的覆盖范围。气泡轮廓由几何构造给出，仍需物理求解验证。</p></div><div id="gap"></div></header>
+<div class="controls">
+<div class="group" role="group" aria-label="坑距"><span>坑距</span><button data-p="2">2 mm</button><button data-p="3">3 mm</button></div>
+<label>每段标记次数　<select id="sub"><option value="1">1 次</option><option value="2">2 次</option><option value="4">4 次</option><option value="12">12 次</option></select></label>
+<div class="group" role="group" aria-label="标记时点"><span>显示</span><button data-layer="before">更新前</button><button data-layer="current">更新后</button></div>
+</div>
+<div class="ticks"><button id="play">▶ 播放</button><div id="ticks"></div></div>
+<div id="summary" role="status"></div>
+<div class="legend">
+<span><i style="--col:#4d9f9a"></i>已标记父格</span>
+<span><i style="--col:#173957"></i>构造界面</span>
+<span><i style="--col:#d44438"></i>漏标气泡包络</span>
+<span><i style="--col:#f0a23a"></i>漏标外侧保护区</span>
+<span><i style="--col:#8051b8"></i>仅液桥漏标</span>
+</div>
+<div class="cards">
+<section class="panel" id="corridor">
+<div class="row"><h2>短保护带</h2><p>上方 1.55 mm · 左右各 0.85 mm</p></div>
+<canvas width="1100" height="1100" aria-label="短带网格覆盖"></canvas>
+<div class="metrics"></div><div class="sub"></div>
+</section>
+<section class="panel" id="guard">
+<div class="row"><h2>加长保护带</h2><p>上方 2.35 mm · 左右各 1.10 mm</p></div>
+<canvas width="1100" height="1100" aria-label="加长带网格覆盖"></canvas>
+<div class="metrics"></div><div class="sub"></div>
+</section>
+</div>
+<p class="sub">图示液池中央 10 mm 宽的区域。水平虚线以下不参与本次标记。每个着色三角形对应真实父格，表内保护区漏标已含气泡包络漏标，不能相加。</p>
+<section class="section">
+<h2>整个路径的最差情况</h2>
+<p class="sub">包含初始位置和中间插值点，显示单次更新前的最大漏标数及更新后的网格规模峰值。列中各峰值可能出现在不同位置。</p>
+<div class="scroll"><table><thead><tr><th>每段标记</th><th>短带包络漏格</th><th>加长带包络漏格</th><th>短带保护区漏格</th><th>加长带保护区漏格</th><th>短带峰值格数</th><th>加长带峰值格数</th></tr></thead><tbody id="peaks"></tbody></table></div>
+<p id="trade" class="sub"></p>
+<details><summary>如何读图与复核</summary>
+<p>横纵坐标单位均为毫米。液池出口位于 y = 10 mm。前四个位置从两个圆盘逐步靠近到相交，第五个位置的重合圆盘代表并合，后三个位置沿偏心路径上浮。最后一个位置的顶点距出口仅 0.13 mm，出口附近的压力和边界影响尚未验证。</p>
+<p>位置之间按圆心与半径线性插值。“每段标记次数”每增加一次，就多一次检查及更新机会。更新前显示上一次留下的标记。更新后显示本位置重新标记的结果。更新前的漏格即使随后补齐，仍可能导致真实计算中界面进入粗网格。</p>
+<p>只在主液池父格重心 y &gt; 0.94 mm 的区域检查覆盖。父格重心到气泡有符号距离不大于其顶点至重心最大距离时记入气泡包络，保护区再向外扩展 0.15 mm。液桥检查两圆心之间高度上下 0.12 mm 的区域。液桥计数与其他区域也可能重叠。紫色仅显示不与其余两者重合的漏格。</p>
+<p>在 0.2 mm 水平分层中合并当前位置与前一次的气泡包络，保留坑口区域，同时对已标记单元应用较宽的退出范围。网格数按父格四等分估计。图中绘制父格位置，未执行真实网格切换、场转移或流动求解。帧序号与标记间隔不代表物理时间，网格数变化不能直接换算为加速比。</p>
+<p>逐次回放时校验了漏格、进入和退出数、等效网格数，以及八帧中每个 0.1 mm 横条的标记边界。下列 SHA-256 用于复核输入版本。</p>
+<pre>##HASHES##</pre></details>
+</section>
+</main>
+<script type="application/json" id="dataset">##DATA##</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), db=JSON.parse($('dataset').textContent), fmt=v=>v.toLocaleString('zh-CN'), labels=['双泡','靠近','窄液桥','相交','并合','上浮','偏移','近出口'];
+let pitch=2,sub=1,k=7,layer='before',timer=0;
+const bits=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+for(const c of Object.values(db)){c.xy=new Float32Array(bits(c.tri).buffer);delete c.tri}
+function diagram(canvas,xy,fr,mode) {
+ const ctx=canvas.getContext('2d'), X=x=>563+96*x,Y=y=>1017-96*y;
+ ctx.clearRect(0,0,1100,1100);ctx.fillStyle='#f0f5f8';ctx.fillRect(X(-5),Y(10),960,960);
+ const selected=bits(fr[layer]);
+ const mesh=(color,ids)=>{
+  ctx.beginPath();
+  function tri(i){const j=i*6;ctx.moveTo(X(xy[j]),Y(xy[j+1]));ctx.lineTo(X(xy[j+2]),Y(xy[j+3]));ctx.lineTo(X(xy[j+4]),Y(xy[j+5]));ctx.closePath()}
+  if(ids)ids.forEach(tri);else for(let i=0;i<xy.length/6;i++){if((selected[i>>3]>>(i&7))&1)tri(i)}
+  ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();
+ };
+ mesh('#4d9f9a');
+ function line(x,y,u,v,c,w=2,d=[]){ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.lineTo(X(u),Y(v));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d);ctx.stroke();ctx.setLineDash([])}
+ function text(str,x,y,align='center',sz=29,color='#3a5368'){ctx.font=sz+'px "Segoe UI","Microsoft Yahei",sans-serif';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(str,x,y)}
+ for(let j=0;j<=10;j+=2){line(-5,j,5,j,'#1f4e6b28');text(j+'',X(-5)-15,Y(j)+10,'right')}
+ for(let j=-4;j<=4;j+=2){line(j,0,j,10,'#1f4e6b24');text(j+'',X(j),Y(0)+45)}
+ line(-5,.94,5,.94,'#758ba0',2,[9,7]);line(-5,0,5,0,'#895528',7);line(-5,10,5,10,'#6085a3',4,[12,8]);
+ for(let j of [-pitch/2,pitch/2]){line(j-.45,0,j+.45,0,'#f0f5f8',11);line(j-.45,0,j-.45,-.1,'#895528',4);line(j+.45,0,j+.45,-.1,'#895528',4)}
+ text('y / mm',X(-5),36,'left',29);text('x / mm',X(5)+4,Y(0)+47,'right',27);text('出口',X(5),36,'right',29);
+ const disks=fr.disks.filter((d,i,a)=>!i||Math.hypot(d[0]-a[0][0],d[1]-a[0][1],d[2]-a[0][2])>1e-8);
+ if(layer==='before'){mesh('#8051b8',fr.violet);mesh('#f0a23a',fr.amber);mesh('#d44438',fr.red)}
+ function arc(c){const [x,y,r]=c;ctx.moveTo(X(x)+96*r,Y(y));ctx.arc(X(x),Y(y),96*r,0,Math.PI*2)}
+ ctx.beginPath();disks.forEach(arc);ctx.fillStyle='#f7fafc38';ctx.fill();
+ for(let d of disks){
+  ctx.save();for(let o of disks){if(d===o)continue;ctx.beginPath();ctx.rect(0,0,1100,1100);arc(o);ctx.clip('evenodd')}
+  ctx.beginPath();arc(d);ctx.strokeStyle='#173957';ctx.lineWidth=5;ctx.stroke();ctx.restore();
+ }
+ canvas.setAttribute('aria-label',(mode==='guard'?'加长带':'短带')+'第'+(k+1)+'帧，更新前气泡包络漏标 '+fr.miss_contact+' 格，更新后漏标并集 '+fr.after+' 格');
+}
+
+function render(){
+ const c=db[pitch],a=c.corridor[sub],b=c.guard[sub],old=a.frames[k],now=b.frames[k],isOld=layer==='before';
+ document.querySelectorAll('[data-p]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.p)===pitch));
+ document.querySelectorAll('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.layer===layer));
+ document.querySelectorAll('[data-key]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.key)===k));
+ $('gap').textContent='构造泡顶距出口 '+(10-Math.max(...now.disks.map(d=>d[1]+d[2]))).toFixed(2)+' mm';
+ const miss=(old.miss_guard||now.miss_guard)?`短带漏标保护区 ${fmt(old.miss_guard)} 格，加长带漏标 ${fmt(now.miss_guard)} 格。`:'两种标记范围都已覆盖当前保护区。';
+ $('summary').textContent=`第 ${k+1} 帧 · ${labels[k]}　`+(isOld?miss:`更新后短带漏标 ${old.after} 格，加长带漏标 ${now.after} 格。更新前短带保护区漏标 ${old.miss_guard} 格。`)+(k===7?'　此处接近出口，仍需核查出口边界的影响。':'');
+ for(const mode of ['corridor','guard']){
+  const panel=$(mode),fr=c[mode][sub].frames[k],num=isOld?fr.cells-3*(fr.enter-fr.leave):fr.cells;
+  const metric=(name,v,kind='')=>`<div><small>${name}</small><b class="${kind||(v>0?'bad':'')}">${fmt(v)}</b></div>`;
+  panel.querySelector('.metrics').innerHTML=isOld?
+      metric('包络漏格',fr.miss_contact)+metric('保护区漏格',fr.miss_guard)+metric('液桥漏格',fr.miss_bridge)+metric('预计总格数',num,'dark'):
+      metric('更新后漏格',fr.after)+metric('新增父格',fr.enter,'dark')+metric('退出父格',fr.leave,'dark')+metric('预计总格数',num,'dark');
+  panel.querySelector('.sub').textContent=`标记 ${fmt((num-c.base)/3)} 个父格　·　更新后界面等效边长 P95 为 ${fr.eq_edge_um[1].toFixed(2)} μm`;
+  diagram(panel.querySelector('canvas'),c.xy,fr,mode);
+ }
+ $('peaks').innerHTML=[1,2,4,12].map(s=>{
+  const l=c.corridor[s].peaks,h=c.guard[s].peaks;
+  return `<tr class="${sub===s?'active':''}"><td>${s} 次</td>`+
+   [l.miss_contact,h.miss_contact,l.miss_guard,h.miss_guard,l.cells,h.cells].map((val,i)=>`<td class="${i<4&&val?'warn':''}">${fmt(val)}</td>`).join('')+'</tr>';
+ }).join('');
+ $('trade').textContent=`每段标记 ${sub} 次时，加长带的峰值格数比短带多 ${fmt(b.peaks.cells-a.peaks.cells)} 格（${(100*(b.peaks.cells/a.peaks.cells-1)).toFixed(1)}%）。本组轨迹中，两种策略的液桥漏标峰值分别为 ${a.peaks.miss_bridge} 和 ${b.peaks.miss_bridge} 格。`;
+}
+function pause(){if(timer)clearInterval(timer);timer=0;$('play').textContent='▶ 播放'}
+$('ticks').innerHTML=labels.map((name,i)=>`<button data-key="${i}"><b>${i+1}</b>${name}</button>`).join('');
+document.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{pause();k=Number(btn.dataset.key);render()});
+document.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{pitch=Number(btn.dataset.p);render()});
+document.querySelectorAll('[data-layer]').forEach(btn=>btn.onclick=()=>{layer=btn.dataset.layer;render()});
+$('sub').onchange=()=>{sub=Number($('sub').value);render()};
+$('play').onclick=()=>{
+ if(timer){pause();return}
+ if(k===7)k=0;
+ $('play').textContent='Ⅱ 暂停';render();
+ timer=setInterval(()=>{k++;render();if(k===7)pause()},1200)
+};
+render();
+</script>
+</html>

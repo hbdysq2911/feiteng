@@ -1,0 +1,9 @@
+# Axis8 R1 Fix1
+
+Export **axis8-r1-fix1** to obtain the controller and its shared source dependencies. Use server_fix1.py for the queue. Keep server.py, records_r1.py, meshcheck.py and all model dependencies. The UDF and model constants are unchanged. The source export needs the same platform, portable runtime, solver inputs, geometry specifications, compiled library and independent preheat verification as R1.
+
+Before the first boiling interval, mark the spherical cap on the reset, preheated liquid without changing pressure or temperature. Refine using the original wall protection, levels and buffer. At the same physical time integrate the prescribed cap over each refined cell. Then set pressure jump, vapor temperature, mixed-cell energy and density history with the existing seeding routine. Only then initialize film history. This removes staircase artifacts from copying the volume fraction of a coarse cell to its children. Use the dedicated diagnostics/initial_grid_fix1.json and mesh_initial receipts for the initial mesh. A general launcher record may still describe the upstream base mesh.
+
+The resume path validates paired files and stored branch. A legacy growth-zero checkpoint is retained for reference and rebuilt from the verified preheat. Any checkpoint with accepted growth history continues on its own branch, without reseeding. For a consistent study, run all cases in a new directory.
+
+Each numerical retry bounds the step through the end of the rejected interval, down to the configured minimum. An accepted checkpoint clears the constraint. A terminal numerical rejection returns 76, with a failed case in the final queue status. Independent cases continue. A manual or disk pause returns 75. Other failures still pause the batch. Probe snapshots are also used as recovery points. Per-step timing is recorded separately from accepted physical observations.

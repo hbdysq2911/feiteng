@@ -1601,5 +1601,139 @@
         "sha256": "d9a979f0a80a5eaadba63ca1648aafaa9dbbc03e08a1e46dbe7cd4ca8c749d79"
       }
     }
+  },
+  "axis8-r1": {
+    "origin": "Axis8/R1",
+    "profile": "tanasawa-ml",
+    "release": "TAN_AXI_CELL_B6_AXIS8_R1",
+    "definitions": {
+      "PM_MACRO_CLOSURE": 2,
+      "PM_FILM_ENABLED": 1,
+      "PM_MACRO_TSAT_PRESSURE": 0
+    },
+    "udm": 72,
+    "files": {
+      "server.py": {
+        "path": "axisymmetric/scale-r1/server.py",
+        "sha256": "6a688313c68cd1b447c442675e73bd81e41c954cb6a5ff5254982cef2065937d"
+      },
+      "worker.py": {
+        "path": "axisymmetric/scale-r1/worker.py",
+        "sha256": "2604b5addbc9aac750e4b5e8c736cd46eb02ea48f5c165898a583e210ab80042"
+      },
+      "monitor.py": {
+        "path": "axisymmetric/scale-r1/monitor.py",
+        "sha256": "a99a8ad5ae2ccf21a4871294ac0eca5880dd6ebf9323cdcb5689c01bc47ad571"
+      },
+      "records_r1.py": {
+        "path": "axisymmetric/scale-r1/records_r1.py",
+        "sha256": "cd580b7767fb8cca276df3b1dd01d677cdb01e3ad9bc0d15a58d2d12ac9b5092"
+      },
+      "analyze.py": {
+        "path": "axisymmetric/scale-r1/analyze.py",
+        "sha256": "f250e4045fcf0d76af01efe9ee34b95ffc1fcc8e6862de0f1d7f29acd1504ac3"
+      },
+      "wall.py": {
+        "path": "axisymmetric/scale-r1/wall.py",
+        "sha256": "1919c61e751490da5ece0e864c4eb9db5f23b7c331878f3ba86b4f25b02365f2"
+      },
+      "meshcheck.py": {
+        "path": "axisymmetric/scale-r1/meshcheck.py",
+        "sha256": "0c8386e988011f3f7635dcd99147646ddfeb55b64d665ec5145a0dd3130829a5"
+      },
+      "test_queue.py": {
+        "path": "axisymmetric/scale-r1/test_queue.py",
+        "sha256": "1bd305c2b8c2e769f0db4754e2d6980fad3397f5dffd7a283133164c8b8d8fe0"
+      },
+      "queue.json": {
+        "path": "axisymmetric/scale-r1/queue.json",
+        "sha256": "389ce5d9e8699f9ac3e334de7d0bdfc5e25901f0b2972b76ee171839b7c531d1"
+      },
+      "viewer.html": {
+        "path": "axisymmetric/scale-r1/viewer.html",
+        "sha256": "da230362df918c8521124e8fe6dbfd70d112b7c456e2743e99048e8e4727f206"
+      },
+      "scale_observe.h": {
+        "path": "axisymmetric/scale-r1/scale_observe.h",
+        "sha256": "0d665f09128e1b8253120c6361de44d9be65a2e8a2a41eacaa662575bb695152"
+      },
+      "cases/A1000/b24.py": {
+        "path": "axisymmetric/b6-tanasawa/b24.py",
+        "sha256": "5d45092c350d3ba698ca184d6f41ae8dd0f6450573ed35f2ec85baf4c67994ee"
+      },
+      "cases/A1000/config.json": {
+        "path": "shared/c1811f3246/config.json",
+        "sha256": "c1811f3246ba7dea511213ac2167f14e1d2490eb0e1d4ad78f07e3e4b36b05fa"
+      },
+      "cases/A1000/launch_gui.py": {
+        "path": "axisymmetric/b6-tanasawa/launch_gui.py",
+        "sha256": "fca49e43424b49279c741d638d559a3cb136792406dcffa3afdf95a17baf6200"
+      },
+      "cases/A1000/solver/build_udf.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/build_udf.py",
+        "sha256": "9b9bf24fca2e77f9e29fdacdb7595fffb813463aa4ea44ea33a6491118f78c56"
+      },
+      "cases/A1000/solver/follow_interface.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/follow_interface.py",
+        "sha256": "370debd955abd02058000891e83a61a5f78bc7f0f4daf8e34344c7cd10567b27"
+      },
+      "cases/A1000/solver/model_profiles.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/model_profiles.py",
+        "sha256": "7ca85bbf60c114e5bb0f1f10a8be2a404dafb79b7a7573a4ebfa45c8a911a39c"
+      },
+      "cases/A1000/solver/native_readback.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/native_readback.py",
+        "sha256": "20ba29bba8405900dce43654ba8b394091b618cf77ccb2b456488a1cb277e712"
+      },
+      "cases/A1000/solver/portable_case.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/portable_case.py",
+        "sha256": "be286c65c2ec64ad602ed7f2bc6d90c54c94314953a1191d2373407c47f553fb"
+      },
+      "cases/A1000/solver/run_portable.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/run_portable.py",
+        "sha256": "425bbbc6cc25d31133a0b4286dd5d7bf8784cbd618a964cbc86152ea40ea4edd",
+        "original_sha256": "1f1dee4667169d239a6a93675dfd25896cea23b99b8962f33a6656193c3f1d9e"
+      },
+      "cases/A1000/solver/seed_mesh.py": {
+        "path": "axisymmetric/scale-r1/cases/A1000/solver/seed_mesh.py",
+        "sha256": "52471ba57d0d7eb1b55d70c9ee2539ac8cd83aeb4a85d475fd19381dbf49a651"
+      },
+      "cases/A1000/solver/startup_step.py": {
+        "path": "axisymmetric/b6-tanasawa/solver/startup_step.py",
+        "sha256": "ed6bb980d52c46bf16c866b0c66b328f46d8cb5ce2d4ebaaa5af311343e55032"
+      },
+      "cases/A1000/solver/udf/source/axi_harness_sync.c": {
+        "path": "shared/ce839fe1f0/axi_harness_sync.c",
+        "sha256": "ce839fe1f0a42acd679ea6ec422c85f8d95924d558d4ddabc3e9847706098fa7"
+      },
+      "cases/A1000/solver/udf/source/batch_io.c": {
+        "path": "shared/a0f73b4366/batch_io.c",
+        "sha256": "a0f73b4366236734dcb53fe70e9f139cdc7f847193544cfa66e23f94c5903b9a"
+      },
+      "cases/A1000/solver/udf/source/departure_watch.h": {
+        "path": "axisymmetric/scale-r1/cases/A1000/solver/udf/source/departure_watch.h",
+        "sha256": "9cf14adf61eef39024a8477553b02292ef74297a3765aad6d782f95bc58369aa"
+      },
+      "cases/A1000/solver/udf/source/film_interface_overlap.h": {
+        "path": "shared/7e8b942b3e/film_interface_overlap.h",
+        "sha256": "7e8b942b3ec49b675d729eb256cbbdb000a3feff4fbf7383410192d33027380b"
+      },
+      "cases/A1000/solver/udf/source/film_reservoir.h": {
+        "path": "axisymmetric/b6-tanasawa/film_reservoir.h",
+        "sha256": "bc6257a938fc1faf034b80303ee40d8af9fb8b4c417f4c3e2b334d4ffe40c905"
+      },
+      "cases/A1000/solver/udf/source/interface_heat.h": {
+        "path": "axisymmetric/b6-tanasawa/interface_heat.h",
+        "sha256": "43e2bd3861afcd35d59f55b402f13dffede28e0210f69056505c06f12c36e984"
+      },
+      "cases/A1000/solver/udf/source/model.c": {
+        "path": "axisymmetric/b6-tanasawa/model.c",
+        "sha256": "9e19cc6d968c0ac4b0fdeee7ca2933bd1a603ab0380aa20f7dfb02d453c2049f"
+      },
+      "README.md": {
+        "path": "axisymmetric/scale-r1/README.md",
+        "sha256": "f0180c951fc048de951c82c5ee3309a7de12e7969a36f9eeecaad2a21c0a1a74"
+      }
+    }
   }
 }

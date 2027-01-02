@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>@NAME@ 径向剖面</title>
+<style>body{background:#f3f6f8;color:#163555;font:16px system-ui;margin:24px auto;max-width:980px}h1{font-size:24px}img,input{width:100%;display:block;margin:12px 0}img{image-rendering:pixelated}div{display:flex;justify-content:space-around}button{padding:7px 18px;border:none;border-radius:8px;background:#145d67;color:white;margin-right:12px}small{color:#546d80}</style>
+<h1>@NAME@　轴对称单坑 · 过轴截面</h1>
+<div><b>气相体积分数　蓝 0 → 橙 1　棕色为铜</b><b>温度　蓝 100 ℃ → 红 105 ℃</b></div>
+<img id="im"><input id="seek" type="range" min="0">
+<button id="go">播放 / 暂停</button><span id="val"></span><p><small>上方为出口。左右为径向镜像。每帧对应一次场输出，自适应步长下相邻帧时长会变化。仅显示色标有上下限，数值保留在 NPZ 中。</small></p>
+<script>const frames=@DECK@,seek=document.querySelector('#seek'),im=document.querySelector('#im'),v=document.querySelector('#val');let play=false;seek.max=frames.length-1;function show(i){let a=frames[i];seek.value=i;im.src=a[3];v.textContent='步 '+a[0]+'　植核后 '+a[1].toFixed(7)+' ms　坑内汽量 '+a[2].toPrecision(6)+' mm³'}seek.oninput=()=>{play=false;show(+seek.value)};document.querySelector('#go').onclick=()=>play=!play;setInterval(()=>{if(play)show((+seek.value+1)%frames.length)},250);show(frames.length-1)</script></html>

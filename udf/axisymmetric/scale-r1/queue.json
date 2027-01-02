@@ -1,0 +1,20 @@
+{
+  "rank_budget": 64,
+  "ranks_per_case": 8,
+  "max_jobs": 8,
+  "stagger_s": 45,
+  "memory_reserve_GiB": 12,
+  "disk_reserve_GiB": 30,
+  "window_ms": 50,
+  "post_ms": 1,
+  "start_ns": 125,
+  "max_ns": 150,
+  "min_ns": 3.906,
+  "probe_every": 20,
+  "rollback_every": 100,
+  "field_every": 100,
+  "checkpoint_every": 1000,
+  "max_cells": 190000,
+  "levels": 2,
+  "buffer": 3
+}
